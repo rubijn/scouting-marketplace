@@ -1,0 +1,52 @@
+filters:
+  and:
+    - file.hasTag("ai/skills")
+    - file.ext == "md"
+formulas:
+  locale: if(file.inFolder("knowledge/ai/skills/fr"), "fr", if(file.inFolder("knowledge/ai/skills/en"), "en", ""))
+properties:
+  formula.locale:
+    displayName: Lang
+  file.name:
+    displayName: Skill
+  link:
+    displayName: Source
+  kind:
+    displayName: Kind
+  author:
+    displayName: Author
+views:
+  - type: table
+    name: Inventory
+    filters:
+      and:
+        - file.hasTag("ai/skills/inventory")
+        - '!file.inFolder("knowledge/ai/skills/fr")'
+    order:
+      - file.name
+      - link
+      - kind
+      - author
+      - formula.locale
+      - file.mtime
+  - type: table
+    name: All AI notes
+    order:
+      - file.name
+      - file.tags
+      - link
+      - kind
+      - author
+      - formula.locale
+      - file.mtime
+  - type: cards
+    name: Cards
+    filters:
+      and:
+        - file.hasTag("ai/skills/inventory")
+        - '!file.inFolder("knowledge/ai/skills/fr")'
+    order:
+      - file.name
+      - link
+      - kind
+      - formula.locale

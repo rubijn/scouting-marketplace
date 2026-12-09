@@ -1,0 +1,19 @@
+{
+  "name": "publishing",
+  "displayName": "Publishing",
+  "version": "0.1.0",
+  "description": "Write a bilingual popular-science article from a vault note, and a digest of links for a day or a week.",
+  "author": {
+    "name": "rubijn",
+    "url": "https://github.com/rubijn"
+  },
+  "homepage": "https://github.com/rubijn/scouting-marketplace/tree/main/plugins/publishing",
+  "repository": "https://github.com/rubijn/scouting-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "blog",
+    "bilingual",
+    "editorial",
+    "digest"
+  ]
+}

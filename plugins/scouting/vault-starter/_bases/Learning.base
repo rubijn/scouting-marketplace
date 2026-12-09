@@ -1,0 +1,55 @@
+filters:
+  and:
+    - file.ext == "md"
+    - or:
+        - file.hasTag("learning")
+        - file.hasTag("tutorial")
+        - file.hasTag("article")
+formulas:
+  source: if(file.inFolder("scouting/en/lectures") || file.inFolder("scouting/fr/lectures"), "lecture", if(file.inFolder("scouting/en/courses") || file.inFolder("scouting/fr/courses"), "course", "repo"))
+  locale: if(file.inFolder("scouting/fr"), "fr", if(file.inFolder("scouting/en"), "en", ""))
+properties:
+  file.name:
+    displayName: Title
+  formula.source:
+    displayName: Kind
+  formula.locale:
+    displayName: Lang
+  last_activity:
+    displayName: Last activity
+views:
+  - type: table
+    name: Everything
+    order:
+      - file.name
+      - formula.source
+      - formula.locale
+      - file.tags
+      - last_activity
+      - file.mtime
+  - type: table
+    name: By kind
+    groupBy:
+      property: formula.source
+      direction: ASC
+    order:
+      - file.name
+      - file.tags
+      - file.mtime
+  - type: table
+    name: Courses and lectures
+    filters: file.inFolder("scouting")
+    order:
+      - file.name
+      - formula.source
+      - formula.locale
+      - file.tags
+      - file.mtime
+  - type: table
+    name: En français
+    filters: file.inFolder("scouting/fr")
+    order:
+      - file.name
+      - formula.source
+      - file.tags
+      - file.mtime

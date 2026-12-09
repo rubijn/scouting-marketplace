@@ -1,0 +1,94 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "scouting",
+  "owner": {
+    "name": "rubijn",
+    "url": "https://github.com/rubijn"
+  },
+  "metadata": {
+    "description": "From links scouted in an Obsidian vault to bilingual articles, link digests and vertical videos",
+    "version": "0.1.0"
+  },
+  "renames": {},
+  "plugins": [
+    {
+      "name": "obsidian-vault",
+      "displayName": "Obsidian vault",
+      "description": "Import a Confluence space into an Obsidian vault and keep it in sync.",
+      "version": "0.1.0",
+      "author": {
+        "name": "rubijn",
+        "url": "https://github.com/rubijn"
+      },
+      "homepage": "https://github.com/rubijn/scouting-marketplace/tree/main/plugins/obsidian-vault",
+      "license": "MIT",
+      "category": "documentation",
+      "keywords": [
+        "obsidian",
+        "vault",
+        "confluence"
+      ],
+      "source": "./plugins/obsidian-vault"
+    },
+    {
+      "name": "scouting",
+      "displayName": "Scouting",
+      "description": "Turn the links of a daily note into filed vault notes: tools, agent skills, repos, videos, articles.",
+      "version": "0.1.0",
+      "author": {
+        "name": "rubijn",
+        "url": "https://github.com/rubijn"
+      },
+      "homepage": "https://github.com/rubijn/scouting-marketplace/tree/main/plugins/scouting",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "obsidian",
+        "scouting",
+        "tech-watch",
+        "raindrop"
+      ],
+      "source": "./plugins/scouting"
+    },
+    {
+      "name": "publishing",
+      "displayName": "Publishing",
+      "description": "Write a bilingual popular-science article from a vault note, and a digest of links for a day or a week.",
+      "version": "0.1.0",
+      "author": {
+        "name": "rubijn",
+        "url": "https://github.com/rubijn"
+      },
+      "homepage": "https://github.com/rubijn/scouting-marketplace/tree/main/plugins/publishing",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "blog",
+        "bilingual",
+        "editorial",
+        "digest"
+      ],
+      "source": "./plugins/publishing"
+    },
+    {
+      "name": "vertical-video",
+      "displayName": "Vertical video",
+      "description": "Script, storyboard, teleprompter and critical review of a short vertical explainer video.",
+      "version": "0.1.0",
+      "author": {
+        "name": "rubijn",
+        "url": "https://github.com/rubijn"
+      },
+      "homepage": "https://github.com/rubijn/scouting-marketplace/tree/main/plugins/vertical-video",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "video",
+        "storyboard",
+        "teleprompter",
+        "shorts"
+      ],
+      "source": "./plugins/vertical-video"
+    }
+  ]
+}

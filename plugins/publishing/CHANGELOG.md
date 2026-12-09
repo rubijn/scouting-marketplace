@@ -1,0 +1,16 @@
+# Changelog — publishing
+
+## 0.1.0
+
+First public version.
+
+- `article`: a vault note becomes a neutral, popular-science article in every language of the
+  site, following the editorial line in `references/editorial-line.md`; sources checked,
+  languages humanized, the site's check and build run; optional social hooks and LinkedIn draft.
+- `digest`: the period's links filed from the daily notes, selected and scored, written as a
+  digest file in every site language; the site's check and digest dry run; optional LinkedIn
+  draft for a week digest.
+- The site is described by `.scouting/site.json` (`references/site-contract.md`): no site
+  generator, path or command is built in.
+- Third-party skills (humanizers, source verification, fact-check, defuddle) are used when
+  installed and skipped otherwise.

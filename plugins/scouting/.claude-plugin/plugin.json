@@ -1,0 +1,19 @@
+{
+  "name": "scouting",
+  "displayName": "Scouting",
+  "version": "0.1.0",
+  "description": "Turn the links of a daily note into filed vault notes: tools, agent skills, repos, videos, articles.",
+  "author": {
+    "name": "rubijn",
+    "url": "https://github.com/rubijn"
+  },
+  "homepage": "https://github.com/rubijn/scouting-marketplace/tree/main/plugins/scouting",
+  "repository": "https://github.com/rubijn/scouting-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "obsidian",
+    "scouting",
+    "tech-watch",
+    "raindrop"
+  ]
+}

@@ -1,0 +1,106 @@
+# scouting
+
+From links collected during the day to notes filed in an Obsidian vault.
+
+You drop links into the `# Scouting` section of your daily note (by hand, or from Raindrop.io).
+The plugin fetches each one, decides what it is, and writes a proper note: a third-party tool, an
+agent skill or plugin, a repository worth reading, or a lecture note for a video, article or paper.
+It copies the source's own figures and a video's key frames, writes the note in each language you
+chose, saves every `TODO:` as a todo note, and replaces the links of the daily note with wikilinks,
+so a second run finds nothing left to do.
+
+| Skill | Does |
+| --- | --- |
+| `/scouting:raindrop-daily` | pulls new bookmarks of a Raindrop collection into the daily notes |
+| `/scouting:daily-scouting` | processes the links of a daily note, dispatching to the two skills below |
+| `/scouting:software-note` | writes the note of a third-party tool (app, CLI, SaaS) |
+| `/scouting:skill-note` | writes the note of an agent skill, skill pack, plugin, marketplace or MCP server |
+
+## Install
+
+```bash
+claude plugin marketplace add rubijn/scouting-marketplace
+claude plugin install scouting@scouting
+```
+
+Restart Claude Code after installing or updating.
+
+## Configure
+
+1. **Your vault.** Record its path once (the skills ask when it is missing):
+
+   ```bash
+   mkdir -p ~/.config/scouting-marketplace
+   echo 'OBSIDIAN_VAULT_PATH=/path/to/your/vault' >> ~/.config/scouting-marketplace/.env
+   ```
+
+2. **Its layout.** The skills write to fixed folders and read four templates and three Bases:
+   see [`references/vault-layout.md`](references/vault-layout.md). Copy the starter files
+   into a new vault:
+
+   ```bash
+   VAULT=/path/to/your/vault
+   mkdir -p "$VAULT/_templates" "$VAULT/_bases" "$VAULT/daily" "$VAULT/todo"
+   cp -n vault-starter/_templates/* "$VAULT/_templates/"
+   cp -n vault-starter/_bases/* "$VAULT/_bases/"
+   ```
+
+3. **Optional settings** in `~/.config/scouting-marketplace/.env`:
+
+   | Key | Meaning |
+   | --- | --- |
+   | `SCOUTING_LOCALES` | note languages, e.g. `en,fr` (asked on the first run when empty) |
+   | `SCOUTING_DOMAIN_TAGS` | tags you file your own work under, e.g. `work,personal` (empty: none) |
+
+4. **Raindrop (optional).** Create a test token (app.raindrop.io → Settings → Integrations) and
+   save it, never in the vault:
+
+   ```bash
+   cat > ~/.config/scouting-marketplace/raindrop.json <<'EOF'
+   {"token": "<test token>", "collection": "daily", "timezone": "Europe/Paris"}
+   EOF
+   chmod 600 ~/.config/scouting-marketplace/raindrop.json
+   ```
+
+## Use
+
+```text
+/scouting:raindrop-daily              # optional: Raindrop → today's daily notes
+/scouting:daily-scouting              # today's daily note
+/scouting:daily-scouting 2026-11-05   # another day
+/scouting:software-note DBeaver dbeaver.io
+/scouting:skill-note https://github.com/kepano/obsidian-skills
+```
+
+`daily-scouting` writes without asking when the intent is obvious, and asks only when it cannot
+tell what you want from a link. It never installs or runs what it files: a `TODO: install and
+test` becomes a todo note.
+
+## Dependencies
+
+| Dependency | Source | Licence | Needed for |
+| --- | --- | --- | --- |
+| `defuddle` (skill and CLI) | [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills), [defuddle](https://github.com/kepano/defuddle) | MIT | reading web pages cheaply; `WebFetch` is the fallback |
+| `uv` | [astral-sh/uv](https://github.com/astral-sh/uv) | MIT / Apache-2.0 | the media scripts (Pillow, imagehash) |
+| `yt-dlp` | [yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp) | Unlicense | video captions, transcripts and frames |
+| `ffmpeg` | [ffmpeg.org](https://ffmpeg.org) | LGPL / GPL | video frames |
+| `gh` (optional), `curl`, `jq` | GitHub CLI, system | MIT, curl, MIT | repository probes (the GitHub API is used unauthenticated) |
+| Chrome, Chromium or Edge | — | — | checking drawn SVG diagrams; viewing TikTok frames when a directive needs them |
+| `d2` (optional) | [terrastruct/d2](https://github.com/terrastruct/d2) | MPL-2.0 | drawing diagrams |
+| Raindrop.io API (optional) | [developer.raindrop.io](https://developer.raindrop.io) | service terms | `raindrop-daily` |
+
+Each missing tool degrades the run (no media, no frames) rather than failing it; the report says
+what was skipped.
+
+## Files
+
+```
+skills/          the four skills
+scripts/         resolve-vault.sh (shared, do not edit here), media/ (images, frames, SVG check)
+references/      vault-resolution.md, vault-layout.md, locales.md, media.md — the contracts
+vault-starter/   templates and Bases to copy into a new vault
+```
+
+## Licence
+
+MIT. See the repository's `LICENSE`.

@@ -1,0 +1,18 @@
+# Changelog — vertical-video
+
+## 0.1.0
+
+First public version.
+
+- Skills `video-script` (new: script and subtitles of a short vertical video), `storyboard`, `prompteur` and
+  `video-review`, generalized from a working production setup: the episode folder comes from an explicit
+  path or `videos.dir` of `.scouting/site.json`, no project-specific path, no series-specific path.
+- The rules the skills apply are standalone references: `reading-time.md`, `boards.md`, `script-rules.md`
+  (format, writing rules, review grid R1–R11, publishing checklist), `channel-style.md` (captions,
+  HyperFrames safe use), `production.md`, `episode-folder.md` (the `gen.py` and voice-preparation contracts).
+- `storyboard.py`: HyperFrames launcher found through `HYPERFRAMES_LAUNCHER`, the project's skill copy or a
+  pinned `npx`; `master` accepts any `*.<lang>.mp4` and an « Décision de l'auteur » column (the former
+  « Décision du propriétaire » is still read).
+- `fit_voice.py --voice`, `build_index.py` detects any `voix.*.wav`, `srt_from_timings.py` reads word
+  timings (`timing.final.json`, `timing.json`) and takes `--lang`; `measure.py --words` also reads those
+  timing files.

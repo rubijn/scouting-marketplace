@@ -1,0 +1,19 @@
+{
+  "name": "vertical-video",
+  "displayName": "Vertical video",
+  "version": "0.1.0",
+  "description": "Script, storyboard, teleprompter and critical review of a short vertical explainer video.",
+  "author": {
+    "name": "rubijn",
+    "url": "https://github.com/rubijn"
+  },
+  "homepage": "https://github.com/rubijn/scouting-marketplace/tree/main/plugins/vertical-video",
+  "repository": "https://github.com/rubijn/scouting-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "storyboard",
+    "teleprompter",
+    "shorts"
+  ]
+}

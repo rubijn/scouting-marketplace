@@ -1,0 +1,76 @@
+# scouting-marketplace
+
+Claude Code plugins for a tech-watch blog: collect links in an Obsidian vault, turn them into
+filed notes, then into bilingual articles, link digests and short vertical videos.
+
+```
+links of the day ──► scouting ──► vault notes ──► publishing ──► articles, digests
+ (Raindrop, a daily note)                           │
+                                                    └──► vertical-video ──► script, storyboard,
+                                                                            teleprompter, review
+Confluence space ──► obsidian-vault ──► a synced vault
+```
+
+## Plugins
+
+| Plugin | Skills | Use it to |
+| --- | --- | --- |
+| [`scouting`](plugins/scouting) | `raindrop-daily`, `daily-scouting`, `skill-note`, `software-note` | pull the day's bookmarks into a daily note, then file every link as a proper note: a tool, an agent skill, a repo, a video, an article, a TODO |
+| [`publishing`](plugins/publishing) | `article`, `digest` | write a neutral popular-science article in two languages from one note, or a digest of the best links of a day or a week |
+| [`vertical-video`](plugins/vertical-video) | `video-script`, `storyboard`, `prompteur`, `video-review` | turn an article into a short vertical video you voice yourself: script, reading-time storyboard, teleprompter, critical review of the render |
+| [`obsidian-vault`](plugins/obsidian-vault) | `confluence-notes` (agent `confluence-to-obsidian`) | import a Confluence space into an Obsidian vault and keep it in sync |
+
+Each plugin installs on its own. A skill that calls a skill of another plugin says so and
+carries on without it.
+
+## Install
+
+```bash
+claude plugin marketplace add rubijn/scouting-marketplace
+claude plugin install scouting@scouting
+claude plugin install publishing@scouting
+claude plugin install vertical-video@scouting
+claude plugin install obsidian-vault@scouting
+```
+
+Restart Claude Code after installing or updating a plugin.
+
+## Configure
+
+One file per machine, shared by every plugin, never committed:
+
+```bash
+mkdir -p ~/.config/scouting-marketplace
+cat >> ~/.config/scouting-marketplace/.env <<'EOF'
+OBSIDIAN_VAULT_PATH=/path/to/your/vault
+SCOUTING_LOCALES=en,fr
+EOF
+```
+
+A new vault starts from `plugins/scouting/vault-starter/` (templates and bases). The blog
+itself stays in your own repository: `publishing` and `vertical-video` read its paths and
+commands from a `.scouting/site.json` file at its root. See [AGENTS.md](AGENTS.md) for the
+full configuration and the site contract, and each plugin's README for its dependencies.
+
+## Third-party skills
+
+Nothing here is copied from another project. The plugins use, when installed, skills
+published by others: [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills),
+[samber/cc-skills](https://github.com/samber/cc-skills) (`humaniseur-fr`),
+[social-media-skills/skills](https://github.com/social-media-skills/skills)
+(`short-form-video-script`), [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes),
+and others listed in each plugin's README with their licence.
+
+## Contributing
+
+Read [AGENTS.md](AGENTS.md). Before a pull request:
+
+```bash
+python3 tools/sync-shared.py
+python3 tools/validate.py
+claude plugin validate . --strict
+```
+
+## License
+
+[MIT](LICENSE)

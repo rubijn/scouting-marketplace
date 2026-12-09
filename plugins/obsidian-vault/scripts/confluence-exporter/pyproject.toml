@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "confluence-sync"
+version = "0.1.0"
+description = "Sync a Confluence space into an Obsidian vault: one note per page, re-runnable, incremental."
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27",
+    "pyyaml>=6.0",
+]
+
+# markdownify is only used by storage.py, the fallback path for pages that have
+# no ADF body (Server-era content). The import is guarded so the core package
+# and its tests run without it installed.
+[project.optional-dependencies]
+html = [
+    "markdownify>=0.13",
+]
+
+[project.scripts]
+confluence-sync = "confluence_sync.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]

@@ -1,0 +1,73 @@
+# Schema reference for config/<SPACE>.yaml.
+#
+# This file is never loaded — copy the shape, not the values. The real one is written by
+# the confluence-to-obsidian agent after `confluence-sync profile <SPACE>`, and reviewed
+# by you before the first note is written. Every choice in it should be defensible from
+# profiles/<SPACE>.json.
+
+space: DOCS
+space_id: "100000001"                                    # from the profile, not guessed
+# Optional. A bare name resolves under OBSIDIAN_VAULT_ROOT; omit the key entirely and
+# it defaults to confluence-<SPACE>, which is what keeps a config portable. An absolute
+# path still wins when you genuinely need to pin one space somewhere else.
+vault: confluence-DOCS
+base_url: https://example.atlassian.net/wiki             # optional; else CONFLUENCE_BASE_URL
+
+# The category index this space's notes join, matching the categories your main vault already uses.
+categories:
+  - "[[Project]]"
+
+folders:
+  strategy: page-tree     # mirror the Confluence hierarchy | flat: everything at the root
+  root: ""                # optional subfolder to nest the whole space under
+  archive: _archive       # where pages that vanish from Confluence go — never deleted
+  attachments: attachments
+
+# First match wins, so order these most-specific first. Exactly one entry may carry
+# `fallback: true`; without it, unmatched pages come back to the agent on every sync.
+note_types:
+  - name: runbook
+    match:
+      title_regex: "^(How ?to|Install|Configure|Create an|Update)"
+      labels: [howto, procedure]
+  - name: inventory
+    match:
+      title_regex: "(Inventory|Matrix|Instances)"
+  - name: architecture
+    match:
+      ancestor_titles: ["Architecture"]     # matches on any ancestor page title
+  - name: meeting-notes
+    match:
+      title_regex: "^(Dailies|Weekly|Minutes)"
+  - name: reference
+    fallback: true
+
+tags:
+  # Provenance. These are what lets a query separate synced notes from hand-written ones,
+  # and they are exempt from `cap`.
+  always: [confluence, confluence/docs]
+
+  from_labels: true       # reuse the vocabulary the page authors already maintain
+  label_map:              # align a Confluence label with a tag your main vault already uses
+    vpn: network/vpn
+  ignore_labels: [draft, todo, reviewed]    # process noise, not subject matter
+
+  from_ancestors: true    # top-level branch title → one hierarchy tag
+  ancestor_prefix: ""     # e.g. "docs/" to namespace those tags
+
+  include_note_type: true # emits type/<note_type>; also exempt from the cap
+  cap: 6                  # trims label tags only
+
+frontmatter:
+  # Template keys first, in this order; anything else is appended alphabetically.
+  order:
+    - categories
+    - tags
+    - confluence_id
+    - confluence_url
+    - confluence_space
+    - confluence_parent
+    - confluence_version
+    - confluence_updated
+    - confluence_author
+    - note_type

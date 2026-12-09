@@ -1,0 +1,99 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.hasTag("todo")
+    - file.inFolder("todo")
+formulas:
+  rank: if(priority == "high", 1, if(priority == "medium", 2, 3))
+  age: if(created_at, (today() - date(created_at)).days, "")
+properties:
+  file.name:
+    displayName: TODO
+  status:
+    displayName: Status
+  priority:
+    displayName: Priority
+  source:
+    displayName: Source
+  daily:
+    displayName: Daily
+  formula.age:
+    displayName: Days open
+  lab:
+    displayName: Lab
+views:
+  - type: table
+    name: Open
+    filters:
+      and:
+        - status != "done"
+        - status != "dropped"
+    order:
+      - file.name
+      - priority
+      - status
+      - file.tags
+      - source
+      - daily
+      - formula.age
+    sort:
+      - property: formula.rank
+        direction: ASC
+      - property: created_at
+        direction: ASC
+  - type: table
+    name: By status
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - priority
+      - file.tags
+      - source
+      - daily
+  - type: table
+    name: By priority
+    filters:
+      and:
+        - status != "done"
+        - status != "dropped"
+    groupBy:
+      property: formula.rank
+      direction: ASC
+    order:
+      - file.name
+      - priority
+      - status
+      - file.tags
+      - source
+  - type: table
+    name: Done
+    filters:
+      or:
+        - status == "done"
+        - status == "dropped"
+    order:
+      - file.name
+      - status
+      - done_at
+      - source
+      - daily
+    sort:
+      - property: done_at
+        direction: DESC
+  - type: table
+    name: In a lab
+    filters:
+      and:
+        - if(lab, true, false)
+    order:
+      - file.name
+      - status
+      - lab
+      - priority
+      - source
+      - formula.age
+    sort:
+      - property: created_at
+        direction: ASC
