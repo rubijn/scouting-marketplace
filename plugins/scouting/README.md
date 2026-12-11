@@ -6,7 +6,7 @@ You drop links into the `# Scouting` section of your daily note (by hand, or fro
 The plugin fetches each one, decides what it is, and writes a proper note: a third-party tool, an
 agent skill or plugin, a repository worth reading, or a lecture note for a video, article or paper.
 It copies the source's own figures and a video's key frames, writes the note in each language you
-chose, saves every `TODO:` as a todo note, and replaces the links of the daily note with wikilinks,
+chose, saves every `TODO:` (and every link tagged `#todo` or `#do_poc` in Raindrop) as a todo note, and replaces the links of the daily note with wikilinks,
 so a second run finds nothing left to do.
 
 | Skill | Does |
