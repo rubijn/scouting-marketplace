@@ -1,5 +1,9 @@
 # Changelog — publishing
 
+## 0.3.1
+
+- `references/config.md`: documents the `CONFLUENCE_PROFILE` setting of `obsidian-vault`.
+
 ## 0.3.0
 
 - `digest`: the week of a week digest is configurable. New optional key `digests.week_start`

@@ -1,7 +1,7 @@
 {
   "name": "scouting",
   "displayName": "Scouting",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Turn the links of a daily note into filed vault notes: tools, agent skills, repos, videos, articles.",
   "author": {
     "name": "rubijn",

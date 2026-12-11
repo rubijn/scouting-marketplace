@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import stat
 import sys
 import time
@@ -33,9 +34,19 @@ logger = get_logger(__name__)
 FORMER_CREDENTIALS_PATH = Path("~/.config/scouting-marketplace/confluence.json")  # one release
 
 
+PROFILE_SHAPE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
+
+
 def credentials_path() -> Path:
-    """`~/.config/ai/confluence/default.json`: one secret file per service (references/config.md)."""
-    return config_home() / "confluence" / "default.json"
+    """`~/.config/ai/confluence/<profile>.json`: one secret file per service and profile.
+
+    The profile is the setting `CONFLUENCE_PROFILE` (default `default`), so a machine that
+    already keeps its Confluence credentials under another profile name reuses that file.
+    """
+    profile = lookup_setting("CONFLUENCE_PROFILE", None, None) or "default"
+    if not PROFILE_SHAPE.match(profile):
+        raise ConfluenceError(f"CONFLUENCE_PROFILE {profile!r} is not a valid profile name")
+    return config_home() / "confluence" / f"{profile}.json"
 
 
 def _secret_file() -> tuple[Path, dict[str, str]] | None:

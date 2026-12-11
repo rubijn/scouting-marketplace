@@ -1,5 +1,9 @@
 # Changelog — scouting
 
+## 0.3.1
+
+- `references/config.md`: documents the `CONFLUENCE_PROFILE` setting of `obsidian-vault`.
+
 ## 0.3.0
 
 - `daily-scouting`: every note a run produces, dispatched ones included, carries

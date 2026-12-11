@@ -28,6 +28,7 @@ immutable, so the paths never move.
 | `SCOUTING_DOMAIN_TAGS` | `scouting/scouting/config.json` | optional domain tags, e.g. `work,personal` |
 | `RAINDROP_COLLECTION`, `RAINDROP_TIMEZONE` | `scouting/scouting/raindrop-daily/config.json` | the Raindrop collection to read (default `daily`) and the timezone of a day (default: the machine's) |
 | `CONFLUENCE_BASE_URL` | `scouting/obsidian-vault/config.json` | the Confluence instance, when a space config names none |
+| `CONFLUENCE_PROFILE` | `scouting/obsidian-vault/config.json` | the profile of the Confluence secret file, `~/.config/ai/confluence/<profile>.json` (default `default`) |
 | `CONFLUENCE_SYNC_PROJECT` | `scouting/obsidian-vault/config.json` | the working folder of `confluence-sync` (space configs, profiles, state) |
 
 Read and write them with the resolver, never by hand-parsing a file:
@@ -56,7 +57,7 @@ one JSON file per service, mode 600, that the user fills in their own editor:
 | Service | File | Keys |
 | --- | --- | --- |
 | Raindrop | `~/.config/ai/raindrop/default.json` | `RAINDROP_TOKEN` |
-| Confluence | `~/.config/ai/confluence/default.json` | `CONFLUENCE_EMAIL`, `CONFLUENCE_API_TOKEN` |
+| Confluence | `~/.config/ai/confluence/default.json`, or `<profile>.json` with `CONFLUENCE_PROFILE` | `CONFLUENCE_EMAIL`, `CONFLUENCE_API_TOKEN` |
 
 A variable of the same name overrides a key, which is how CI works with no file. A secret file
 readable by other users is refused: `chmod 600` it. No component asks for a secret in chat,
