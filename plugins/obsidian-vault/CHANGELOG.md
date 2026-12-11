@@ -1,5 +1,11 @@
 # Changelog — obsidian-vault
 
+## 0.3.0
+
+- New setting `CONFLUENCE_PROFILE`: the Confluence credentials are read from
+  `~/.config/ai/confluence/<profile>.json` (default `default`), so a machine that already keeps
+  them under another profile name reuses that file.
+
 ## 0.2.0
 
 - **Configuration convention** (`references/config.md`). Settings move to JSON files under

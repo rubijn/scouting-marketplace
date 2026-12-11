@@ -69,6 +69,7 @@ Credentials have their own file. The convention is `references/config.md`.
 | `CONFLUENCE_SYNC_PROJECT` | settings ladder, or `--project-dir` | the folder holding `config/`, `profiles/`, `state/`, `.cache/`; default: the working directory |
 | `OBSIDIAN_VAULT_ROOT` / `OBSIDIAN_VAULT_PATH` | settings ladder | where the vaults live (below) |
 | `CONFLUENCE_EMAIL`, `CONFLUENCE_API_TOKEN` | environment, else `~/.config/ai/confluence/default.json` (mode 600) | the Atlassian account e-mail and an API token |
+| `CONFLUENCE_PROFILE` | settings ladder | the profile of the credentials file, `~/.config/ai/confluence/<profile>.json`; default `default` |
 | `CONFLUENCE_BASE_URL` | settings ladder | the instance, when neither `--base-url` nor `base_url:` in the space config names one |
 
 There is no built-in instance: a command that cannot find one from `--base-url`,

@@ -249,3 +249,19 @@ def test_former_files_are_read_for_one_release(monkeypatch, tmp_path, capsys):
     assert default_base_url() == "https://old.example.atlassian.net/wiki"
     err = capsys.readouterr().err
     assert "deprecated" in err and "t0k-value" not in err
+
+
+def test_the_profile_setting_names_the_secret_file(monkeypatch, tmp_path):
+    for key in ("CONFLUENCE_EMAIL", "CONFLUENCE_API_TOKEN"):
+        monkeypatch.delenv(key, raising=False)
+    _no_files(monkeypatch, tmp_path)
+    monkeypatch.setenv("CONFLUENCE_PROFILE", "documentation")
+    path = tmp_path / "ai" / "confluence" / "documentation.json"
+    path.parent.mkdir(parents=True)
+    path.write_text('{"CONFLUENCE_EMAIL": "doc@example.com", "CONFLUENCE_API_TOKEN": "t0k-value"}')
+    path.chmod(0o600)
+    assert Credentials.load().email == "doc@example.com"
+
+    monkeypatch.setenv("CONFLUENCE_PROFILE", "../escape")
+    with pytest.raises(ConfluenceError, match="not a valid profile name"):
+        Credentials.load()
