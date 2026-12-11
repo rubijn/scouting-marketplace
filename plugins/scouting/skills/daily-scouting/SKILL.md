@@ -78,7 +78,7 @@ a label for everything under it.
 ### Blocks
 
 Read the section as **blocks** — a group of lines about one subject — and every line as one
-of four kinds (the examples come from one real scouting day, written half in French, half
+of five kinds (the examples come from one real scouting day, written half in French, half
 in English, as daily notes often are):
 
 | Line | Kind | Example |
@@ -87,6 +87,7 @@ in English, as daily notes often are):
 | A line starting with `TODO:` (any case: `Todo:`, `todo:`) | **todo** — saved as a todo note, §8 | `TODO: installer et tester` |
 | A sentence that asks for something or tells you something about the source | **directive** — read and applied, §3.1 | `L'auteur cite 8 plugins sans les nommer, retrouve-les à partir de la vidéo` |
 | A short noun phrase, no instruction in it | **label** — the block's subject, a hint | `Agents sociaux`, `OCR`, `Free models` |
+| A line starting with `Raindrop :`, written by `raindrop-daily` | **metadata** — type, domain, canonical URL and the Raindrop tags. The tags `#todo` and `#do_poc` ask for a todo note, §8.1; the other tags are hints for the subject tags | `Raindrop : video · tiktok.com · tags : #ai #todo #do_poc` |
 
 Blank lines and the user's other text are left exactly where they are.
 
@@ -524,7 +525,8 @@ view can sort on.
 What becomes a todo note:
 
 - every `TODO:` line, in any case (`Todo:`, `todo:`);
-- every directive of the *outside the vault* kind (§3.1), even without the prefix.
+- every directive of the *outside the vault* kind (§3.1), even without the prefix;
+- every block whose `Raindrop :` line carries the tag `#todo` or `#do_poc` (§8.1).
 
 Write it after the block's scouting note exists, so `source:` can link it. Follow
 `_templates/todo template.md`. **Todo notes are not translated**: they are the user's own
@@ -561,6 +563,9 @@ saved: don't write a second one.
 | `todo/write` | rédiger, documenter, write, document |
 | `todo/integrate` | ajouter à un skill / un repo / la stack, intégrer, add to |
 
+An action tag set by §8.1 (`todo/test` for a use case, `todo/build` for a POC) is not
+re-derived from a verb.
+
 **Priority** — decide, don't ask; the user changes it in the Base in one click:
 
 - `high` — the TODO says so (`urgent`, `asap`, `important`, `!`), or the subject carries
@@ -596,6 +601,66 @@ Steps come from the source (its install section, its quick start), not from gene
 knowledge; when the source gives none, write one step that restates the TODO. For a TODO
 the run completed, *Steps* is a single checked box pointing at the section that answers
 it: `- [x] Done in [[Dreaming#Summary]]`.
+
+### 8.1 Todos asked by a Raindrop tag: `#todo` and `#do_poc`
+
+A link saved in Raindrop cannot carry a `TODO:` line, so the user tags it instead, and
+`raindrop-daily` copies the tags to the block's `Raindrop :` line. Match the two tags without
+case (`#TODO`, `#Do_Poc`). They say how far the user wants to go with the subject:
+
+| Tags on the `Raindrop :` line | The user wants… | Todo note | The body adds |
+| --- | --- | --- | --- |
+| `#todo`, without `#do_poc` | to try the subject once | `todo/<Subject> - use case to test.md`, tag `todo/test`, `action: "#todo"` | `## Use case to test` |
+| `#todo` and `#do_poc` (or `#do_poc` alone) | a proof of concept on the subject | `todo/<Subject> - POC.md`, tag `todo/build`, `action: "#todo #do_poc"` | `## POC spec` |
+
+The suffix of the filename and the body are written in the reading locale, like every todo
+note (`… - cas d'usage à tester.md` for `fr`). One todo note per block, never one per tag.
+
+**`## Use case to test`** proposes **one** concrete use case, not a list: something the user
+could do with the subject in an hour or two. Take it from the source (its own example, its
+quick start), and place it in the user's work when `SCOUTING_DOMAIN_TAGS` or the block's
+label and directives say what that work is. Write:
+
+- the use case in one sentence: who does what with it, on which input;
+- why this one: what it would show that reading the note does not;
+- what to look at when it runs: the result that says "worth going further" or "drop it".
+
+*Steps* are the few steps of that test, and *Done when* is the observation above, noted in
+the Log.
+
+**`## POC spec`** is a minimal specification, one line or two per item, so the user can start
+without writing anything first:
+
+| Item | Content |
+| --- | --- |
+| Goal | the question the POC answers, as one sentence that can turn out true or false |
+| Scope | what is built, and what is left out on purpose |
+| Inputs | data, accounts, machines and tools needed; what the user already has when the vault says so |
+| Steps | 3 to 6 steps, from the source's own procedure |
+| Success criterion | one measurable or observable result |
+| Timebox | a size, not a date: half a day, one day, two days |
+| Risks and prerequisites | cost, licence or terms of use, platform limits, data that must not leave |
+
+*Steps* of the todo repeat the steps of the spec as checkboxes, and *Done when* is the
+success criterion.
+
+Both sections are **proposals**. Draw every fact from the scouting note and its sources, and
+say so where the proposal rests on your own reading. When the source cannot be tried as it
+describes itself (not available in the user's country, a platform the user does not have, a
+use the provider's terms forbid), say it in the first line of the section and propose the
+nearest variant that can be done; never spec a POC that breaks terms of use or a licence.
+
+**When the block also has a `TODO:` line or an *outside the vault* directive**, the user has
+already said what to do, so that line is the todo and its words are the `action:`:
+
+- with `#todo` only, write no second note; add `## Use case to test` to that todo note when
+  its words do not already name a use case;
+- with `#do_poc`, write the POC todo as well, unless the line already asks for a POC, a demo
+  or a prototype; then add `## POC spec` to that one.
+
+**A block already filed on an earlier run** (its link line is a wikilink) still gets its tag
+todo on the next run when the todo note does not exist yet, exactly as a `TODO:` line under an
+already filed link does (§4).
 
 ## 9. Base membership
 
@@ -687,6 +752,16 @@ re-run sees no bare URL left.
 +TODO: [[agent-reach - installer et tester|installer et tester]]
 ```
 
+**A todo asked by a Raindrop tag** (§8.1) has no line of its own, so the link is appended
+at the end of the block's `Raindrop :` line, which is otherwise left as written:
+
+```diff
+-Raindrop : video · tiktok.com · tags : #ai #todo #do_poc
++Raindrop : video · tiktok.com · tags : #ai #todo #do_poc → [[agent-reach - POC|todo]]
+```
+
+A `Raindrop :` line that already ends with a todo link is done.
+
 A directive that became a todo note without a `TODO:` prefix gets the link appended at
 the end of its line — ` → [[<todo note>|todo]]` — and is otherwise left as written.
 
@@ -740,6 +815,7 @@ TODOs → todo/   (Todo.base)
   agent-reach - installer et tester           todo   medium  todo/test
   Dreaming - resume video, diagram            done   medium  todo/research   (done in this run)
   Video style - ajouter au skill explain video todo  low     todo/integrate  (from a directive)
+  agent-reach - POC                           todo   medium  todo/build      (from #todo #do_poc)
 
 Calls made:  agent-reach — skill-note, not software-note (2 SKILL.md in the tree)
 Left blank:  repo-b — license, no LICENSE file in the tree

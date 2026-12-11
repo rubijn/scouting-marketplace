@@ -1,5 +1,13 @@
 # Changelog — scouting
 
+## 0.3.2
+
+- `daily-scouting`: the Raindrop tags of a block now ask for a todo note. `#todo` alone
+  writes `todo/<Subject> - use case to test.md` with one proposed use case to try; `#todo`
+  with `#do_poc` writes `todo/<Subject> - POC.md` with a minimal POC spec (goal, scope,
+  inputs, steps, success criterion, timebox, risks). The todo link is appended to the
+  block's `Raindrop :` line, so a re-run writes nothing.
+
 ## 0.3.1
 
 - `references/config.md`: documents the `CONFLUENCE_PROFILE` setting of `obsidian-vault`.
