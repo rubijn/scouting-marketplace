@@ -20,6 +20,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 COPIES: dict[str, tuple[str, ...]] = {
     "scripts/resolve-vault.sh": ("obsidian-vault", "scouting", "publishing"),
     "references/vault-resolution.md": ("obsidian-vault", "scouting", "publishing"),
+    "scripts/ai_config.py": ("obsidian-vault", "scouting", "publishing"),
+    "references/config.md": ("obsidian-vault", "scouting", "publishing"),
 }
 
 

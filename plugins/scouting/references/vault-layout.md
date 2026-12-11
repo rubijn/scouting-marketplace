@@ -50,12 +50,15 @@ a note, it reads the Base's actual filter first.
 
 ## Domain tags
 
-`SCOUTING_DOMAIN_TAGS` in `~/.config/scouting-marketplace/.env` lists the tags the user files
-their own work under, comma-separated:
+`SCOUTING_DOMAIN_TAGS` in `~/.config/ai/scouting/scouting/config.json` (`config.md`) lists the
+tags the user files their own work under, comma-separated:
 
-```bash
-SCOUTING_DOMAIN_TAGS=work,personal
+```json
+{"SCOUTING_DOMAIN_TAGS": "work,personal"}
 ```
+
+Read it with `"${CLAUDE_PLUGIN_ROOT}/scripts/resolve-vault.sh" --key SCOUTING_DOMAIN_TAGS`
+(exit 2: unset).
 
 - A note gets one of these tags **only** when the thing it describes is used in that one place.
   A general-purpose tool, skill or repo gets none.

@@ -1,7 +1,7 @@
 {
   "name": "publishing",
   "displayName": "Publishing",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Write a bilingual popular-science article from a vault note, and a digest of links for a day or a week.",
   "author": {
     "name": "rubijn",

@@ -23,20 +23,26 @@ claude plugin install obsidian-vault@scouting
 
 ## Configure
 
-1. **Vault.** In `~/.config/scouting-marketplace/.env`, set `OBSIDIAN_VAULT_PATH` (your
-   main vault) or `OBSIDIAN_VAULT_ROOT` (the folder holding your vaults). Each space gets
-   its own vault beside the main one, `confluence-<SPACE>` by default. See
+1. **Vault.** In `~/.config/ai/scouting/config.json`, set `OBSIDIAN_VAULT_PATH` (your main
+   vault) or `OBSIDIAN_VAULT_ROOT` (the folder holding your vaults):
+   `python3 -I scripts/ai_config.py set scouting --key OBSIDIAN_VAULT_PATH --value /path/to/your/vault`.
+   Each space gets its own vault beside the main one, `confluence-<SPACE>` by default. See
    [`references/vault-resolution.md`](references/vault-resolution.md).
-2. **Sync project.** Set `CONFLUENCE_SYNC_PROJECT` in the same file: the folder that will
-   hold your space configs, profiles, sync state and download cache. The agent asks for it
-   on the first run if it is missing.
+2. **Sync project and instance.** In `~/.config/ai/scouting/obsidian-vault/config.json`, set
+   `CONFLUENCE_SYNC_PROJECT` (the folder that will hold your space configs, profiles, sync
+   state and download cache) and `CONFLUENCE_BASE_URL` (`https://example.atlassian.net/wiki`):
+   `python3 -I scripts/ai_config.py set scouting obsidian-vault --key … --value …`. The agent
+   asks for the folder on the first run if it is missing.
 3. **Credentials.** Create an Atlassian API token at
-   <https://id.atlassian.com/manage-profile/security/api-tokens>, then write
-   `~/.config/scouting-marketplace/confluence.json` (`chmod 600`):
+   <https://id.atlassian.com/manage-profile/security/api-tokens>, then write, in your own
+   editor, `~/.config/ai/confluence/default.json` (`chmod 600`; a file readable by other users
+   is refused):
 
    ```json
-   {"CONFLUENCE_EMAIL": "you@example.com", "CONFLUENCE_API_TOKEN": "…", "CONFLUENCE_BASE_URL": "https://example.atlassian.net/wiki"}
+   {"CONFLUENCE_EMAIL": "you@example.com", "CONFLUENCE_API_TOKEN": "…"}
    ```
+
+Where every setting and secret lives: [`references/config.md`](references/config.md).
 
 Then run `/obsidian-vault:confluence-notes <SPACE-KEY>`.
 

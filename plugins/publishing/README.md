@@ -24,8 +24,8 @@ carry `link`/`source`, `summary` and (optionally) `sensitivity` in their frontma
 
 ## Configuration
 
-**Machine:** the vault, in `~/.config/scouting-marketplace/.env` (`OBSIDIAN_VAULT_PATH=…`). Asked
-on first use when missing; see `references/vault-resolution.md`.
+**Machine:** the vault, `OBSIDIAN_VAULT_PATH` in `~/.config/ai/scouting/config.json`. Asked on first
+use when missing; see `references/vault-resolution.md` and `references/config.md`.
 
 **Project:** the site is not part of this plugin. Any static site generator works, as long as its
 repository has a `.scouting/site.json` that says where articles and digests go and which commands

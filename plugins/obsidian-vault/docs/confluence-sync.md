@@ -60,15 +60,16 @@ page. Treat `.cache/` as the expensive artifact.
 
 ## Configuration
 
-Settings are read from the environment, then `./.env` in the working directory, then
-`~/.config/scouting-marketplace/.env`. Credentials have their own file.
+Settings are read from the environment, then `./.env` in the working directory (paths only),
+then `~/.config/ai/scouting/obsidian-vault/config.json`, then `~/.config/ai/scouting/config.json`.
+Credentials have their own file. The convention is `references/config.md`.
 
 | Setting | Where | Meaning |
 | --- | --- | --- |
 | `CONFLUENCE_SYNC_PROJECT` | settings ladder, or `--project-dir` | the folder holding `config/`, `profiles/`, `state/`, `.cache/`; default: the working directory |
 | `OBSIDIAN_VAULT_ROOT` / `OBSIDIAN_VAULT_PATH` | settings ladder | where the vaults live (below) |
-| `CONFLUENCE_EMAIL`, `CONFLUENCE_API_TOKEN` | environment, else `~/.config/scouting-marketplace/confluence.json` | the Atlassian account e-mail and an API token |
-| `CONFLUENCE_BASE_URL` | environment, else the credentials file | the instance, when neither `--base-url` nor `base_url:` in the space config names one |
+| `CONFLUENCE_EMAIL`, `CONFLUENCE_API_TOKEN` | environment, else `~/.config/ai/confluence/default.json` (mode 600) | the Atlassian account e-mail and an API token |
+| `CONFLUENCE_BASE_URL` | settings ladder | the instance, when neither `--base-url` nor `base_url:` in the space config names one |
 
 There is no built-in instance: a command that cannot find one from `--base-url`,
 `base_url:` or `CONFLUENCE_BASE_URL` stops with exit 2 and says so.

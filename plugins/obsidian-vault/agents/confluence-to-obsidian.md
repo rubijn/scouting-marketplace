@@ -21,7 +21,7 @@ times without you.
 | CLI | `uv run --project "${CLAUDE_PLUGIN_ROOT}/scripts/confluence-exporter" confluence-sync <command> <SPACE>` |
 | Sync project | `CONFLUENCE_SYNC_PROJECT` — the folder holding `config/`, `profiles/`, `state/` and `.cache/` (below) |
 | Confluence | `base_url:` in `config/<SPACE>.yaml`, else `CONFLUENCE_BASE_URL` — never assumed |
-| Credentials | `~/.config/scouting-marketplace/confluence.json`, or `CONFLUENCE_EMAIL` / `CONFLUENCE_API_TOKEN` in the environment |
+| Credentials | `~/.config/ai/confluence/default.json` (mode 600), or `CONFLUENCE_EMAIL` / `CONFLUENCE_API_TOKEN` in the environment |
 | Vault | `$("${CLAUDE_PLUGIN_ROOT}/scripts/resolve-vault.sh" confluence-<SPACE>)` — one vault per space |
 | Config | `config/<SPACE>.yaml` — yours to write, the user's to approve |
 | Profile | `profiles/<SPACE>.json` — written by `confluence-sync profile` |
@@ -33,12 +33,12 @@ Personal spaces (`~account-id` keys) are out of scope, always.
 **The sync project** is where the user's configs and sync history live. It must not be
 inside the plugin (`${CLAUDE_PLUGIN_ROOT}` is replaced on every update). The CLI reads
 `CONFLUENCE_SYNC_PROJECT` from the environment, then `./.env`, then
-`~/.config/scouting-marketplace/.env`. When it is unset, ask the user where to keep it
+`~/.config/ai/scouting/obsidian-vault/config.json` (`references/config.md`). When it is unset, ask the user where to keep it
 (suggest `~/confluence-sync`), create the folder, and offer to persist the answer:
 
 ```bash
-mkdir -p ~/.config/scouting-marketplace
-echo 'CONFLUENCE_SYNC_PROJECT=/path/to/confluence-sync' >> ~/.config/scouting-marketplace/.env
+python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/ai_config.py" set scouting obsidian-vault \
+  --key CONFLUENCE_SYNC_PROJECT --value /path/to/confluence-sync
 ```
 
 **Never hardcode a vault path, in this file or in a config you write.** `resolve-vault.sh`
@@ -65,7 +65,7 @@ resolves it under the same root. An absolute path there pins the config to one m
    The vault is git-tracked so the user can review `git diff` and decide. Leaving changes
    uncommitted is the correct end state.
 6. **Never write the API token anywhere.** It lives only in
-   `~/.config/scouting-marketplace/confluence.json` (or the environment). Do not read it
+   `~/.config/ai/confluence/default.json` (or the environment). Do not read that file, do not read it
    aloud, echo it, copy it into the vault or the sync project, or paste it into a note. If
    it is missing, say so and stop.
 7. **No render without an approved config.** `config/<SPACE>.yaml` is reviewed by the user
@@ -84,9 +84,10 @@ In every command below, `cs` stands for
 - `cs status <SPACE>` — proves credentials work and reports what would change. If it
   fails on credentials, tell the user to create an API token at
   `https://id.atlassian.com/manage-profile/security/api-tokens` and write it, with their
-  account e-mail, to `~/.config/scouting-marketplace/confluence.json`:
-  `{"CONFLUENCE_EMAIL": "...", "CONFLUENCE_API_TOKEN": "...", "CONFLUENCE_BASE_URL": "https://<site>.atlassian.net/wiki"}`
-  (`chmod 600` it). Stop there; do not work around it.
+  account e-mail, in their own editor, to `~/.config/ai/confluence/default.json`:
+  `{"CONFLUENCE_EMAIL": "...", "CONFLUENCE_API_TOKEN": "..."}` (`chmod 600` it; the CLI refuses a
+  file other users can read). The instance is a setting, not a secret: `CONFLUENCE_BASE_URL` in
+  `~/.config/ai/scouting/obsidian-vault/config.json`, or `base_url:` in the space config. Stop there; do not work around it.
 - Read `config/<SPACE>.yaml` if it exists. A space that already has one is in *sync* mode
   (step 5), not *design* mode (steps 2–4). Do not redesign a taxonomy the user approved.
 

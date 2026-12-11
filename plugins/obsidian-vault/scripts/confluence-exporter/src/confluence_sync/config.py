@@ -12,8 +12,10 @@ that a page needs the agent.
 
 from __future__ import annotations
 
+import json
 import os
 import re
+import sys
 import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass, field
@@ -67,18 +69,55 @@ def primary_vault(env: Mapping[str, str] | None = None, cwd: Path | None = None)
     return root / name if root and name else None
 
 
-USER_ENV_FILE = Path("~/.config/scouting-marketplace/.env")
+MARKETPLACE = "scouting"
+PLUGIN = "obsidian-vault"
+FORMER_ENV_FILE = Path("~/.config/scouting-marketplace/.env")  # read for one release
+
+
+def config_home(env: Mapping[str, str] | None = None) -> Path:
+    """`~/.config/ai`, or AI_CONFIG_HOME (tests, containers). See references/config.md."""
+    environ = os.environ if env is None else env
+    return Path(environ.get("AI_CONFIG_HOME") or "~/.config/ai").expanduser()
+
+
+def settings_files(env: Mapping[str, str] | None = None) -> list[Path]:
+    """The user settings files, highest precedence first: plugin level, then marketplace level."""
+    home = config_home(env) / MARKETPLACE
+    return [home / PLUGIN / "config.json", home / "config.json"]
+
+
+def _read_json_file(path: Path, key: str) -> str | None:
+    """One key of a settings file; None when the file or the key is absent."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    value = data.get(key) if isinstance(data, dict) else None
+    return str(value) if value else None
 
 
 def lookup_setting(key: str, env: Mapping[str, str] | None, cwd: Path | None) -> str | None:
-    """One key, through the ladder: environment, then ./.env, then the user's file."""
+    """One key, through the ladder: environment, ./.env, then the user settings files.
+
+    The same ladder as `scripts/resolve-vault.sh`. The former dotenv is read only when no
+    settings file exists yet, with a deprecation line.
+    """
     environ = os.environ if env is None else env
     if environ.get(key):
         return environ[key]
     base = Path.cwd() if cwd is None else cwd
-    for path in (base / ".env", USER_ENV_FILE):
-        value = _read_env_file(path, key)
+    value = _read_env_file(base / ".env", key)
+    if value:
+        return value
+    files = settings_files(environ)
+    for path in files:
+        value = _read_json_file(path, key)
         if value:
+            return value
+    if not any(path.exists() for path in files):
+        value = _read_env_file(FORMER_ENV_FILE, key)
+        if value:
+            print(f"deprecated: {FORMER_ENV_FILE}, move {key} to {files[-1]}", file=sys.stderr)
             return value
     return None
 
@@ -103,7 +142,7 @@ def resolve_vault(space: str, raw_value: Any, config_path: Path) -> Path:
         raise ValueError(
             f"{config_path}: cannot resolve vault '{relative}' — no vault configured.\n"
             "Set OBSIDIAN_VAULT_PATH or OBSIDIAN_VAULT_ROOT in the environment or in "
-            "~/.config/scouting-marketplace/.env, "
+            "~/.config/ai/scouting/config.json, "
             "or give `vault:` an absolute path. See references/vault-resolution.md."
         )
     return root / relative

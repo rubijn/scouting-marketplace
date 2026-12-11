@@ -35,6 +35,7 @@ matters, write it here, in the skill or its `references/`.
 ```bash
 python3 tools/sync-shared.py                     # copy shared/ into the plugins
 python3 tools/validate.py                        # house checks + leak gate
+python3 -I -m unittest discover -s tools/tests -t tools/tests   # the configuration resolver
 claude plugin validate . --strict                # the catalog
 claude plugin validate plugins/<name> --strict   # one plugin
 ```
@@ -66,22 +67,30 @@ claude plugin install <plugin>@scouting
 - **Third-party skills are never copied here.** They are dependencies, listed in the plugin
   README with their source and licence.
 
-## Configuration, one place per machine and per project
+## Configuration: one convention
 
-**Machine** (`~/.config/scouting-marketplace/.env`, shared by every plugin, never committed):
+The full reference is `shared/references/config.md`, copied into each plugin's `references/`.
+The rules a change must keep:
 
-| Key | Used by | Meaning |
-| --- | --- | --- |
-| `OBSIDIAN_VAULT_PATH` | all | the primary vault |
-| `OBSIDIAN_VAULT_ROOT`, `OBSIDIAN_VAULT_NAME` | all | alternative: folder of vaults + primary vault name |
-| `SCOUTING_LOCALES` | `scouting` | note languages, e.g. `en,fr` (asked once when empty) |
-| `SCOUTING_DOMAIN_TAGS` | `scouting` | optional domain tags the user files notes under, e.g. `work,personal` (empty: none) |
-
-Secrets live in their own files, never in a vault or a repo:
-`~/.config/scouting-marketplace/raindrop.json` (Raindrop token),
-`~/.config/scouting-marketplace/confluence.json` (Confluence e-mail and API token).
-Every component reads these through the resolver or the documented path; none asks for a
-secret in chat.
+- **Settings** (paths, ids, URLs, switches) are flat `UPPER_SNAKE_CASE` keys of a `config.json`.
+  User files, lowest precedence first: `~/.config/ai/scouting/config.json` (marketplace),
+  `~/.config/ai/scouting/<plugin>/config.json`, `~/.config/ai/scouting/<plugin>/<skill>/config.json`.
+  A plugin may ship defaults in `<plugin>/config.json` and `<plugin>/skills/<skill>/config.json`.
+  The environment, then a script argument, override them. A key shared by several plugins
+  (`OBSIDIAN_VAULT_PATH`) sits at marketplace level and keeps one name everywhere.
+- **Secrets** (token, API key, password) are never settings: one JSON file per service, mode 600,
+  `~/.config/ai/<service>/default.json` (`raindrop`, `confluence`), filled by the user in their
+  own editor. A secret-shaped key in a `config.json` is an error; `tools/validate.py` fails a
+  shipped one. No component asks for a secret in chat, prints one, or reads such a file with
+  `cat`, `source` or `Read`.
+- **One resolver**: `shared/scripts/ai_config.py` (stdlib only; `load`, `secrets`, CLI `show`,
+  `set`, `init`, `check`, `path`), copied by `tools/sync-shared.py` into every plugin that reads
+  configuration; its tests are `tools/tests/test_ai_config.py`. Bash reads one key with
+  `resolve-vault.sh --key NAME`. A new key is added to the table of `config.md` in the same commit.
+- **State** (caches, locks, run records) goes to `~/.local/state/ai/scouting/<plugin>/[<skill>/]`,
+  never next to the settings. The two exceptions are listed in `config.md`.
+- **A moved file is read for one release**: the new path first, else the former one with a
+  `deprecated:` line on stderr naming the new path. Nothing moves or deletes a user file.
 
 **Project** (`.scouting/site.json` at the root of the site's repository, committed there):
 the site contract `publishing` and `vertical-video` read. The site itself is not part of this

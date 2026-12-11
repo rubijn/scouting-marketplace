@@ -31,8 +31,9 @@ whole contract:
 directory of the vault stands in for the root, so named vaults still resolve beside it.
 
 Each is read from the environment first, then `./.env` in the directory you are
-working in, then `~/.config/scouting-marketplace/.env`. That last file is shared by every
-plugin of this marketplace.
+working in (paths only, never a secret), then the settings files of `config.md`:
+`~/.config/ai/scouting/<plugin>/config.json`, then `~/.config/ai/scouting/config.json`, the
+file shared by every plugin of this marketplace and the place a vault path belongs.
 
 ## On exit 2, ask — then persist
 
@@ -40,11 +41,11 @@ Writing into the wrong folder creates an orphan note nobody finds again, so a gu
 is worse than a question. Ask where the vault lives, then offer to record it:
 
 ```bash
-mkdir -p ~/.config/scouting-marketplace
-echo 'OBSIDIAN_VAULT_PATH=/path/to/your/vault' >> ~/.config/scouting-marketplace/.env
+python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/ai_config.py" set scouting \
+  --key OBSIDIAN_VAULT_PATH --value /path/to/your/vault
 ```
 
-Append, never rewrite: the same file holds other settings.
+It writes `~/.config/ai/scouting/config.json` (mode 600) and keeps the keys already there.
 
 ## Then check the template
 

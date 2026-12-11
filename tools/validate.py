@@ -108,6 +108,33 @@ def check_components(names: list[str]) -> None:
                 err(f"{agent.relative_to(ROOT)}: an agent uses tools, not allowed-tools")
 
 
+SECRET_KEY = re.compile(r"(_TOKEN|_API_KEY|_SECRET|_PASSWORD|_PRIVATE_KEY)$")
+KEY_SHAPE = re.compile(r"^[A-Z][A-Z0-9_]*$")
+
+
+def check_shipped_config(names: list[str]) -> None:
+    """A shipped config.json holds flat UPPER_SNAKE settings, never a secret."""
+    for name in names:
+        pdir = ROOT / "plugins" / name
+        for path in [pdir / "config.json", *sorted(pdir.glob("skills/*/config.json"))]:
+            if not path.exists():
+                continue
+            rel = path.relative_to(ROOT)
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                err(f"{rel}: invalid JSON")
+                continue
+            if not isinstance(data, dict):
+                err(f"{rel}: must hold a JSON object")
+                continue
+            for key in data:
+                if not KEY_SHAPE.match(key):
+                    err(f"{rel}: key {key!r} is not UPPER_SNAKE_CASE")
+                elif SECRET_KEY.search(key):
+                    err(f"{rel}: {key} names a secret, which never ships in a config.json")
+
+
 def check_leaks() -> None:
     patterns = dict(GENERIC_LEAKS)
     private = pathlib.Path(os.environ.get("LEAK_PATTERNS_FILE", ROOT / ".leak-patterns"))
@@ -136,6 +163,7 @@ def check_leaks() -> None:
 def main() -> int:
     names = check_catalog()
     check_components(names)
+    check_shipped_config(names)
     if subprocess.run([sys.executable, str(ROOT / "tools/sync-shared.py"), "--check"], cwd=ROOT).returncode:
         err("shared copies are stale")
     check_leaks()

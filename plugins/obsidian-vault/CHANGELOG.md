@@ -1,5 +1,19 @@
 # Changelog — obsidian-vault
 
+## 0.2.0
+
+- **Configuration convention** (`references/config.md`). Settings move to JSON files under
+  `~/.config/ai/scouting/`: the vault in `config.json`, `CONFLUENCE_SYNC_PROJECT` and
+  `CONFLUENCE_BASE_URL` in `obsidian-vault/config.json`. Credentials move to
+  `~/.config/ai/confluence/default.json` (`CONFLUENCE_EMAIL`, `CONFLUENCE_API_TOKEN`); a file
+  readable by other users is now refused.
+- New `scripts/ai_config.py` (`show`, `set`, `init`, `check`, `path`) and
+  `resolve-vault.sh --key NAME`.
+- The former `~/.config/scouting-marketplace/.env` and `confluence.json` are read for this
+  release when the new files are absent, with a `deprecated:` line.
+- Tests: the shell resolver tests add the interpreter's directory to their minimal `PATH`, so
+  they pass on images that keep `python3` outside `/usr/bin`.
+
 ## 0.1.0
 
 First public release.

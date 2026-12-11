@@ -15,7 +15,7 @@
       "name": "obsidian-vault",
       "displayName": "Obsidian vault",
       "description": "Import a Confluence space into an Obsidian vault and keep it in sync.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"
@@ -34,7 +34,7 @@
       "name": "scouting",
       "displayName": "Scouting",
       "description": "Turn the links of a daily note into filed vault notes: tools, agent skills, repos, videos, articles.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"
@@ -54,7 +54,7 @@
       "name": "publishing",
       "displayName": "Publishing",
       "description": "Write a bilingual popular-science article from a vault note, and a digest of links for a day or a week.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"

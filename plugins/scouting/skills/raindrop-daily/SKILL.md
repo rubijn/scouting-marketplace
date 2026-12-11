@@ -30,19 +30,26 @@ python3 "$S" --vault "$VAULT"             # write
 
 Python standard library only.
 
-## Credentials
+## Credentials and settings
 
-1. `~/.config/scouting-marketplace/raindrop.json`:
-   `{"token": "<test token>", "collection": "daily", "timezone": "Europe/Paris"}`
-2. Else `RAINDROP_TOKEN=…`, optional `RAINDROP_COLLECTION=daily` and `RAINDROP_TIMEZONE=…`, from
-   the environment, `~/.config/scouting-marketplace/.env` or the vault's `.env`.
+- **Token**: `RAINDROP_TOKEN` in `~/.config/ai/raindrop/default.json` (mode 600), or in the
+  environment. On a first run without it, the script creates that file with an empty value,
+  prints its path and exits 3: tell the user to paste the token there in their own editor, and
+  stop.
+- **Settings**: `RAINDROP_COLLECTION` (default `daily`) and `RAINDROP_TIMEZONE`, in
+  `~/.config/ai/scouting/scouting/raindrop-daily/config.json` or the environment. Write one with
+  `python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/ai_config.py" set scouting scouting raindrop-daily --key RAINDROP_TIMEZONE --value Europe/Paris`.
 
-`timezone` (an IANA name; default: the machine's local timezone) decides which daily note a link
+The convention is `${CLAUDE_PLUGIN_ROOT}/references/config.md`. The former
+`~/.config/scouting-marketplace/raindrop.json` is still read for one release, with a
+`deprecated:` line.
+
+`RAINDROP_TIMEZONE` (an IANA name; default: the machine's local timezone) decides which daily note a link
 goes to, whatever the machine's clock: a cron on a server often runs in UTC.
 
 The token is a Raindrop *test token* (app.raindrop.io → Settings → Integrations → create an app).
 **Never print it, ask for it in chat, or copy it into a note**: if it is missing, tell the user
-which file to create and stop. `collection` is a collection title (case ignored) or its numeric id.
+which file to fill and stop. Never read that file with `cat` or `Read`. `RAINDROP_COLLECTION` is a collection title (case ignored) or its numeric id.
 
 ## What it writes
 

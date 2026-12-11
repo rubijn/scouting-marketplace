@@ -1,5 +1,12 @@
 # Changelog — publishing
 
+## 0.2.0
+
+- **Configuration convention** (`references/config.md`). The vault path moves to
+  `~/.config/ai/scouting/config.json`; new `scripts/ai_config.py` (`show`, `set`, `init`,
+  `check`, `path`). The former `~/.config/scouting-marketplace/.env` is read for this release
+  when the new file is absent, with a `deprecated:` line.
+
 ## 0.1.0
 
 First public version.

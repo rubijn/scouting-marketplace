@@ -19,10 +19,11 @@ concerned.
 ## Which locales
 
 ```bash
-LOCALES="${SCOUTING_LOCALES:-$(grep -m1 -E '^SCOUTING_LOCALES=' ~/.config/scouting-marketplace/.env 2>/dev/null | cut -d= -f2- | tr -d "\"'")}"
+LOCALES="$("${CLAUDE_PLUGIN_ROOT}/scripts/resolve-vault.sh" --key SCOUTING_LOCALES 2>/dev/null)"
 ```
 
-The environment overrides the file.
+The same ladder as the vault (`config.md`): the environment, then
+`~/.config/ai/scouting/scouting/config.json`, then `~/.config/ai/scouting/config.json`.
 
 When `LOCALES` comes back empty, **ask before writing anything**: `AskUserQuestion`,
 multi-select, `fr` and `en` both recommended, so the default is `fr,en`. Any other
@@ -30,14 +31,12 @@ ISO 639-1 code the user names is just as valid. Persist the answer as lowercase 
 comma-separated, and tell the user where it lives so they can change it:
 
 ```bash
-mkdir -p ~/.config/scouting-marketplace
-printf 'SCOUTING_LOCALES=%s\n' "fr,en" >> ~/.config/scouting-marketplace/.env
+python3 -I "${CLAUDE_PLUGIN_ROOT}/scripts/ai_config.py" set scouting scouting \
+  --key SCOUTING_LOCALES --value "fr,en"
 ```
 
-Append, never rewrite, because that file also carries the vault path. If it already holds
-an empty `SCOUTING_LOCALES=` line, replace that one line with `Edit`. Adding a language
-later is an edit to that line. The next run back-fills the missing translations (see
-*Dedupe* below).
+The command keeps the other keys of that file. Adding a language later is the same command
+with the longer list. The next run back-fills the missing translations (see *Dedupe* below).
 
 ## Canonical and translations
 

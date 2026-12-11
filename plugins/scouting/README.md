@@ -30,9 +30,11 @@ Restart Claude Code after installing or updating.
 1. **Your vault.** Record its path once (the skills ask when it is missing):
 
    ```bash
-   mkdir -p ~/.config/scouting-marketplace
-   echo 'OBSIDIAN_VAULT_PATH=/path/to/your/vault' >> ~/.config/scouting-marketplace/.env
+   python3 -I scripts/ai_config.py set scouting --key OBSIDIAN_VAULT_PATH --value /path/to/your/vault
    ```
+
+   It writes `~/.config/ai/scouting/config.json`, shared by every plugin of the marketplace.
+   Where every setting and secret lives: [`references/config.md`](references/config.md).
 
 2. **Its layout.** The skills write to fixed folders and read four templates and three Bases:
    see [`references/vault-layout.md`](references/vault-layout.md). Copy the starter files
@@ -45,21 +47,22 @@ Restart Claude Code after installing or updating.
    cp -n vault-starter/_bases/* "$VAULT/_bases/"
    ```
 
-3. **Optional settings** in `~/.config/scouting-marketplace/.env`:
+3. **Optional settings** in `~/.config/ai/scouting/scouting/config.json`
+   (`python3 -I scripts/ai_config.py set scouting scouting --key … --value …`):
 
    | Key | Meaning |
    | --- | --- |
-   | `SCOUTING_LOCALES` | note languages, e.g. `en,fr` (asked on the first run when empty) |
+   | `SCOUTING_LOCALES` | note languages, e.g. `fr,en` (asked on the first run when empty); the first one is your reading language |
    | `SCOUTING_DOMAIN_TAGS` | tags you file your own work under, e.g. `work,personal` (empty: none) |
 
-4. **Raindrop (optional).** Create a test token (app.raindrop.io → Settings → Integrations) and
-   save it, never in the vault:
+4. **Raindrop (optional).** Create a test token (app.raindrop.io → Settings → Integrations). Run
+   `/scouting:raindrop-daily` once: it creates `~/.config/ai/raindrop/default.json` (mode 600)
+   with an empty `RAINDROP_TOKEN` and stops; paste the token there in your own editor. The
+   collection and the timezone are settings, not secrets:
 
    ```bash
-   cat > ~/.config/scouting-marketplace/raindrop.json <<'EOF'
-   {"token": "<test token>", "collection": "daily", "timezone": "Europe/Paris"}
-   EOF
-   chmod 600 ~/.config/scouting-marketplace/raindrop.json
+   python3 -I scripts/ai_config.py set scouting scouting raindrop-daily --key RAINDROP_COLLECTION --value daily
+   python3 -I scripts/ai_config.py set scouting scouting raindrop-daily --key RAINDROP_TIMEZONE --value Europe/Paris
    ```
 
 ## Use

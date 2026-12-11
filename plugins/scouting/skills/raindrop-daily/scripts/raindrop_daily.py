@@ -15,16 +15,16 @@ fetches the link, with one exception: for a TikTok link it reads the video page'
 metadata JSON (author, caption, canonical URL), 2 s apart, because Raindrop's
 TikTok titles are all "Regarde la vidéo en entier…". Python stdlib only.
 
-Credentials: ~/.config/scouting-marketplace/raindrop.json ({"token": "...", "collection": "daily"}),
-else RAINDROP_TOKEN / RAINDROP_COLLECTION / RAINDROP_TIMEZONE in the environment,
-~/.config/scouting-marketplace/.env or the vault's .env.
+Token: RAINDROP_TOKEN in ~/.config/ai/raindrop/default.json (mode 600), or in the environment.
+Settings: RAINDROP_COLLECTION and RAINDROP_TIMEZONE in
+~/.config/ai/scouting/scouting/raindrop-daily/config.json, or in the environment.
+See the plugin's references/config.md.
 """
 from __future__ import annotations
 
 import argparse
 import datetime as dt
 import json
-import os
 import re
 import sys
 import time
@@ -34,10 +34,12 @@ import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
+import ai_config  # noqa: E402  the plugin's settings and secrets resolver
+
 API = "https://api.raindrop.io/rest/v1"
-CONFIG_DIR = Path.home() / ".config" / "scouting-marketplace"
-CONFIG = CONFIG_DIR / "raindrop.json"
 DEFAULT_TZ = ""  # empty: the machine's local timezone
+FORMER = "~/.config/scouting-marketplace/raindrop.json"  # read for one release
 DAILY_TAGS = {"daily"}
 WEEKLY_TAGS = {"weekly", "wl"}
 SECTION_RE = re.compile(r"^#\s+(Scouting|Scooting)\b", re.IGNORECASE)
@@ -51,33 +53,24 @@ def find_vault(start: Path) -> Path:
     sys.exit(f"vault not found from {start}; pass --vault")
 
 
-def read_env(path: Path) -> dict[str, str]:
-    env: dict[str, str] = {}
-    if not path.is_file():
-        return env
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        k, v = line.split("=", 1)
-        env[k.strip().removeprefix("export ").strip()] = v.strip().strip("'\"")
-    return env
-
-
-def load_credentials(vault: Path) -> tuple[str, str, str]:
-    """(token, collection, timezone)."""
-    if CONFIG.is_file():
-        cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
-        token = cfg.get("token") or cfg.get("access_token")
-        if token:
-            return token, cfg.get("collection", "daily"), cfg.get("timezone", DEFAULT_TZ)
-    env = {**read_env(vault / ".env"), **read_env(CONFIG_DIR / ".env")}
-    env.update({k: v for k, v in os.environ.items() if k.startswith("RAINDROP_")})
-    token = env.get("RAINDROP_TOKEN")
-    if not token:
-        sys.exit(f"no Raindrop token: create {CONFIG} with {{\"token\": \"...\"}} "
-                 f"or set RAINDROP_TOKEN in {CONFIG_DIR / '.env'}")
-    return token, env.get("RAINDROP_COLLECTION", "daily"), env.get("RAINDROP_TIMEZONE", DEFAULT_TZ)
+def load_credentials() -> tuple[str, str, str]:
+    """(token, collection, timezone). The token never leaves this process."""
+    try:
+        settings = ai_config.load(
+            "scouting", "scouting", "raindrop-daily",
+            defaults={"RAINDROP_COLLECTION": "daily", "RAINDROP_TIMEZONE": DEFAULT_TZ},
+            legacy=[ai_config.Legacy(FORMER, level="skill", rename={
+                "collection": "RAINDROP_COLLECTION", "timezone": "RAINDROP_TIMEZONE"})])
+        secret = ai_config.secrets(
+            "raindrop", required=["RAINDROP_TOKEN"],
+            legacy=[ai_config.Legacy(FORMER, rename={
+                "token": "RAINDROP_TOKEN", "access_token": "RAINDROP_TOKEN"})])
+    except ai_config.ActionNeeded as exc:
+        print(exc, file=sys.stderr)
+        sys.exit(ai_config.EXIT_ACTION)
+    except ai_config.ConfigError as exc:
+        sys.exit(f"error: {exc}")
+    return secret["RAINDROP_TOKEN"], settings["RAINDROP_COLLECTION"], settings["RAINDROP_TIMEZONE"]
 
 
 def api_get(token: str, path: str, params: dict | None = None) -> dict:
@@ -274,7 +267,7 @@ def main() -> None:
     vault = (args.vault or find_vault(Path.cwd())).resolve()
     inv_path = vault / ".scouting" / "raindrop" / "inventory.json"
 
-    token, collection, tzname = load_credentials(vault)
+    token, collection, tzname = load_credentials()
     tz = ZoneInfo(tzname) if tzname else dt.datetime.now().astimezone().tzinfo
     tzname = tzname or "local time"
     cid = find_collection(token, collection)

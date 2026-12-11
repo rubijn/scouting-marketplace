@@ -37,15 +37,19 @@ Restart Claude Code after installing or updating a plugin.
 
 ## Configure
 
-One file per machine, shared by every plugin, never committed:
+Settings live under `~/.config/ai/scouting/`, one `config.json` per level (marketplace, plugin,
+skill), never committed. Record the vault once:
 
 ```bash
-mkdir -p ~/.config/scouting-marketplace
-cat >> ~/.config/scouting-marketplace/.env <<'EOF'
-OBSIDIAN_VAULT_PATH=/path/to/your/vault
-SCOUTING_LOCALES=en,fr
-EOF
+C=plugins/scouting/scripts/ai_config.py   # from a clone of this repository
+python3 -I "$C" set scouting --key OBSIDIAN_VAULT_PATH --value /path/to/your/vault
+python3 -I "$C" set scouting scouting --key SCOUTING_LOCALES --value en,fr
 ```
+
+The skills ask for a missing setting and offer to record it, so this step is optional. Secrets
+(a Raindrop or Confluence token) go in their own file per service,
+`~/.config/ai/<service>/default.json`, mode 600, filled in your own editor. The whole
+convention is one page: [`shared/references/config.md`](shared/references/config.md).
 
 A new vault starts from `plugins/scouting/vault-starter/` (templates and bases). The blog
 itself stays in your own repository: `publishing` and `vertical-video` read its paths and

@@ -122,10 +122,24 @@ def test_body_text_returns_none_when_the_format_is_absent():
     assert body_text(page, "view") == "<p>hi</p>"
 
 
+def _no_files(monkeypatch, tmp_path):
+    """An empty home and config home: no settings, no secret, no former file."""
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("AI_CONFIG_HOME", str(tmp_path / "ai"))
+    monkeypatch.chdir(tmp_path)
+
+
+def _secret_path(monkeypatch, tmp_path):
+    _no_files(monkeypatch, tmp_path)
+    path = tmp_path / "ai" / "confluence" / "default.json"
+    path.parent.mkdir(parents=True)
+    return path
+
+
 def test_missing_credentials_explain_how_to_create_a_token(monkeypatch, tmp_path):
     monkeypatch.delenv("CONFLUENCE_EMAIL", raising=False)
     monkeypatch.delenv("CONFLUENCE_API_TOKEN", raising=False)
-    monkeypatch.setattr("confluence_sync.api.CREDENTIALS_PATH", tmp_path / "absent.env")
+    _no_files(monkeypatch, tmp_path)
     with pytest.raises(ConfluenceError, match="id.atlassian.com"):
         Credentials.load()
 
@@ -133,12 +147,12 @@ def test_missing_credentials_explain_how_to_create_a_token(monkeypatch, tmp_path
 def test_credentials_load_from_the_json_file(monkeypatch, tmp_path):
     monkeypatch.delenv("CONFLUENCE_EMAIL", raising=False)
     monkeypatch.delenv("CONFLUENCE_API_TOKEN", raising=False)
-    path = tmp_path / "confluence.json"
+    path = _secret_path(monkeypatch, tmp_path)
     path.write_text(
         '{"CONFLUENCE_SITE": "https://example.atlassian.net", "CONFLUENCE_EMAIL": "me@example.com",'
         ' "CONFLUENCE_API_TOKEN": "secret", "CONFLUENCE_CLOUD_ID": "abc"}'
     )
-    monkeypatch.setattr("confluence_sync.api.CREDENTIALS_PATH", path)
+    path.chmod(0o600)
 
     creds = Credentials.load()
     assert creds.email == "me@example.com"
@@ -148,9 +162,9 @@ def test_credentials_load_from_the_json_file(monkeypatch, tmp_path):
 def test_environment_overrides_the_json_file(monkeypatch, tmp_path):
     monkeypatch.setenv("CONFLUENCE_EMAIL", "env@example.com")
     monkeypatch.delenv("CONFLUENCE_API_TOKEN", raising=False)
-    path = tmp_path / "confluence.json"
+    path = _secret_path(monkeypatch, tmp_path)
     path.write_text('{"CONFLUENCE_EMAIL": "file@example.com", "CONFLUENCE_API_TOKEN": "secret"}')
-    monkeypatch.setattr("confluence_sync.api.CREDENTIALS_PATH", path)
+    path.chmod(0o600)
 
     creds = Credentials.load()
     assert creds.email == "env@example.com"
@@ -160,9 +174,9 @@ def test_environment_overrides_the_json_file(monkeypatch, tmp_path):
 def test_malformed_json_names_the_file_without_echoing_it(monkeypatch, tmp_path):
     monkeypatch.delenv("CONFLUENCE_EMAIL", raising=False)
     monkeypatch.delenv("CONFLUENCE_API_TOKEN", raising=False)
-    path = tmp_path / "confluence.json"
+    path = _secret_path(monkeypatch, tmp_path)
     path.write_text('{"CONFLUENCE_API_TOKEN": "secret",}')
-    monkeypatch.setattr("confluence_sync.api.CREDENTIALS_PATH", path)
+    path.chmod(0o600)
 
     with pytest.raises(ConfluenceError, match="not valid JSON") as excinfo:
         Credentials.load()
@@ -174,7 +188,7 @@ def test_base_url_has_no_builtin_default(monkeypatch, tmp_path):
     from confluence_sync.__main__ import main
 
     monkeypatch.delenv("CONFLUENCE_BASE_URL", raising=False)
-    monkeypatch.setattr("confluence_sync.api.CREDENTIALS_PATH", tmp_path / "absent.json")
+    _no_files(monkeypatch, tmp_path)
     assert main(["--project-dir", str(tmp_path), "status", "DOCS"]) == 2
 
 
@@ -183,7 +197,7 @@ def test_base_url_comes_from_the_space_config_then_the_environment(monkeypatch, 
 
     from confluence_sync.__main__ import resolve_base_url
 
-    monkeypatch.setattr("confluence_sync.api.CREDENTIALS_PATH", tmp_path / "absent.json")
+    _no_files(monkeypatch, tmp_path)
     monkeypatch.setenv("CONFLUENCE_BASE_URL", "https://env.example.atlassian.net/wiki/")
     args = argparse.Namespace(base_url=None, project_dir=tmp_path, space="DOCS")
     assert resolve_base_url(args) == "https://env.example.atlassian.net/wiki"
@@ -196,11 +210,42 @@ def test_base_url_comes_from_the_space_config_then_the_environment(monkeypatch, 
     assert resolve_base_url(args) == "https://flag.example.atlassian.net/wiki"
 
 
-def test_base_url_falls_back_to_the_credentials_file(monkeypatch, tmp_path):
+def test_base_url_falls_back_to_the_settings_file(monkeypatch, tmp_path):
     from confluence_sync.api import default_base_url
 
     monkeypatch.delenv("CONFLUENCE_BASE_URL", raising=False)
-    path = tmp_path / "confluence.json"
+    _no_files(monkeypatch, tmp_path)
+    path = tmp_path / "ai" / "scouting" / "obsidian-vault" / "config.json"
+    path.parent.mkdir(parents=True)
     path.write_text('{"CONFLUENCE_BASE_URL": "https://file.example.atlassian.net/wiki"}')
-    monkeypatch.setattr("confluence_sync.api.CREDENTIALS_PATH", path)
     assert default_base_url() == "https://file.example.atlassian.net/wiki"
+
+
+def test_secret_file_readable_by_others_is_refused(monkeypatch, tmp_path):
+    monkeypatch.delenv("CONFLUENCE_EMAIL", raising=False)
+    monkeypatch.delenv("CONFLUENCE_API_TOKEN", raising=False)
+    path = _secret_path(monkeypatch, tmp_path)
+    path.write_text('{"CONFLUENCE_EMAIL": "me@example.com", "CONFLUENCE_API_TOKEN": "t0k-value"}')
+    path.chmod(0o644)
+    with pytest.raises(ConfluenceError, match="chmod 600") as excinfo:
+        Credentials.load()
+    assert "t0k-value" not in str(excinfo.value)
+
+
+def test_former_files_are_read_for_one_release(monkeypatch, tmp_path, capsys):
+    from confluence_sync.api import default_base_url
+
+    for key in ("CONFLUENCE_EMAIL", "CONFLUENCE_API_TOKEN", "CONFLUENCE_BASE_URL"):
+        monkeypatch.delenv(key, raising=False)
+    _no_files(monkeypatch, tmp_path)
+    former = tmp_path / "home" / ".config" / "scouting-marketplace" / "confluence.json"
+    former.parent.mkdir(parents=True)
+    former.write_text(
+        '{"CONFLUENCE_EMAIL": "me@example.com", "CONFLUENCE_API_TOKEN": "t0k-value",'
+        ' "CONFLUENCE_BASE_URL": "https://old.example.atlassian.net/wiki"}'
+    )
+    former.chmod(0o600)
+    assert Credentials.load().email == "me@example.com"
+    assert default_base_url() == "https://old.example.atlassian.net/wiki"
+    err = capsys.readouterr().err
+    assert "deprecated" in err and "t0k-value" not in err

@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import json
 import os
+import stat
+import sys
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -23,11 +25,32 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from .config import config_home, lookup_setting, settings_files
 from .log import get_logger, trace
 
 logger = get_logger(__name__)
 
-CREDENTIALS_PATH = Path.home() / ".config" / "scouting-marketplace" / "confluence.json"
+FORMER_CREDENTIALS_PATH = Path("~/.config/scouting-marketplace/confluence.json")  # one release
+
+
+def credentials_path() -> Path:
+    """`~/.config/ai/confluence/default.json`: one secret file per service (references/config.md)."""
+    return config_home() / "confluence" / "default.json"
+
+
+def _secret_file() -> tuple[Path, dict[str, str]] | None:
+    """The secret file and its values; the former file when the new one is absent. None: neither."""
+    path = credentials_path()
+    if not path.exists():
+        former = FORMER_CREDENTIALS_PATH.expanduser()
+        if not former.exists():
+            return None
+        print(f"deprecated: {FORMER_CREDENTIALS_PATH}, move its secrets to {path}", file=sys.stderr)
+        path = former
+    if path.stat().st_mode & (stat.S_IRWXG | stat.S_IRWXO):
+        raise ConfluenceError(f"{path} is readable by other users; run: chmod 600 {path}")
+    return path, _read_json_credentials(path)
+
 
 # Confluence Cloud tolerates far more, but a documentation sync has no reason to push it.
 MAX_RETRIES = 5
@@ -47,27 +70,26 @@ class Credentials:
 
     @staticmethod
     def load() -> Credentials:
-        """Environment first, then `~/.config/scouting-marketplace/confluence.json`.
+        """Environment first, then `~/.config/ai/confluence/default.json` (mode 600).
 
-        The JSON file may carry more keys (`CONFLUENCE_BASE_URL`, read by
-        `default_base_url()`); only the email and token are read here.
-
-        The token is never written into this repository or into the vault: both are
-        git-tracked, and the vault is synced to a machine the token has no business on.
+        The token is never written into a repository, a settings file or the vault: those are
+        shared or synced to machines the token has no business on.
         """
         email = os.environ.get("CONFLUENCE_EMAIL")
         token = os.environ.get("CONFLUENCE_API_TOKEN")
 
-        if (not email or not token) and CREDENTIALS_PATH.exists():
-            values = _read_json_credentials(CREDENTIALS_PATH)
-            email = email or values.get("CONFLUENCE_EMAIL")
-            token = token or values.get("CONFLUENCE_API_TOKEN")
+        if not email or not token:
+            found = _secret_file()
+            if found:
+                email = email or found[1].get("CONFLUENCE_EMAIL")
+                token = token or found[1].get("CONFLUENCE_API_TOKEN")
 
         if not email or not token:
             raise ConfluenceError(
                 "No Confluence credentials. Create an API token at "
-                "https://id.atlassian.com/manage-profile/security/api-tokens then write:\n"
-                f"  {CREDENTIALS_PATH}\n"
+                "https://id.atlassian.com/manage-profile/security/api-tokens then write, in your "
+                "own editor, mode 600:\n"
+                f"  {credentials_path()}\n"
                 '    {"CONFLUENCE_EMAIL": "you@example.com", "CONFLUENCE_API_TOKEN": "..."}\n'
                 "(or export CONFLUENCE_EMAIL / CONFLUENCE_API_TOKEN)"
             )
@@ -75,14 +97,18 @@ class Credentials:
 
 
 def default_base_url() -> str | None:
-    """`CONFLUENCE_BASE_URL` from the environment, then from the credentials file.
+    """`CONFLUENCE_BASE_URL`: the environment, `./.env`, then the user settings files.
 
     The fallback when neither `--base-url` nor the space config names an instance. There is
     deliberately no built-in default: a sync must never reach an instance nobody named.
+    The former credentials file carried this key too; it is read there for one release.
     """
-    value = os.environ.get("CONFLUENCE_BASE_URL")
-    if not value and CREDENTIALS_PATH.exists():
-        value = _read_json_credentials(CREDENTIALS_PATH).get("CONFLUENCE_BASE_URL")
+    value = lookup_setting("CONFLUENCE_BASE_URL", None, None)
+    if not value and not credentials_path().exists() and FORMER_CREDENTIALS_PATH.expanduser().exists():
+        value = _read_json_credentials(FORMER_CREDENTIALS_PATH.expanduser()).get("CONFLUENCE_BASE_URL")
+        if value:
+            print(f"deprecated: {FORMER_CREDENTIALS_PATH}, move CONFLUENCE_BASE_URL to "
+                  f"{settings_files()[0]}", file=sys.stderr)
     return value.rstrip("/") if value else None
 
 

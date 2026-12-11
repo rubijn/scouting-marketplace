@@ -6,7 +6,7 @@
     confluence-sync render  DOCS    turn the cache into notes in the vault
 
 The instance comes from --base-url, else `base_url:` in config/<SPACE>.yaml, else
-CONFLUENCE_BASE_URL (environment, then ~/.config/scouting-marketplace/confluence.json).
+CONFLUENCE_BASE_URL (environment, then ~/.config/ai/scouting/obsidian-vault/config.json).
 There is no built-in default.
 
 `pull` is the only command that talks to the network and the only one that needs
@@ -136,7 +136,7 @@ def resolve_base_url(args: argparse.Namespace) -> str:
     raise ConfluenceError(
         "No Confluence instance named. Pass --base-url https://<site>.atlassian.net/wiki, set "
         "`base_url:` in the space config, or set CONFLUENCE_BASE_URL (environment or "
-        "~/.config/scouting-marketplace/confluence.json)."
+        "~/.config/ai/scouting/obsidian-vault/config.json)."
     )
 
 
@@ -610,7 +610,7 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Where config/, profiles/, state/ and .cache/ live "
         "(default: CONFLUENCE_SYNC_PROJECT from the environment, ./.env or "
-        "~/.config/scouting-marketplace/.env, else cwd)",
+        "~/.config/ai/scouting/obsidian-vault/config.json, else cwd)",
     )
     parser.add_argument(
         "-v",

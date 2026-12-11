@@ -7,11 +7,16 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 from confluence_sync.config import SpaceConfig, primary_vault, resolve_vault, vault_root
+
+# A minimal PATH, plus the directory of the running interpreter: the resolver reads the JSON
+# settings files with python3, which some images keep in /usr/local/bin rather than /usr/bin.
+SHELL_PATH = f"{Path(sys.executable).parent}:/usr/bin:/bin"
 
 RESOLVER = Path(__file__).resolve().parents[2] / "resolve-vault.sh"
 
@@ -130,7 +135,7 @@ def test_shell_resolver_agrees_with_python(monkeypatch, tmp_path, settings, name
 
     root = tmp_path / "vaults"
     (root / (name or "main-vault")).mkdir(parents=True)
-    env = {"PATH": "/usr/bin:/bin", "HOME": str(tmp_path / "nohome")}
+    env = {"PATH": SHELL_PATH, "HOME": str(tmp_path / "nohome")}
     for key, value in settings.items():
         env[key] = value if key == "OBSIDIAN_VAULT_NAME" else str(tmp_path / value)
 
@@ -154,7 +159,7 @@ def test_shell_resolver_agrees_with_python(monkeypatch, tmp_path, settings, name
 def test_root_alone_names_no_primary_vault(monkeypatch, tmp_path):
     """No built-in vault name: a root without OBSIDIAN_VAULT_NAME is a question, not a guess."""
     (tmp_path / "vaults").mkdir()
-    env = {"PATH": "/usr/bin:/bin", "HOME": str(tmp_path / "nohome"), "OBSIDIAN_VAULT_ROOT": str(tmp_path / "vaults")}
+    env = {"PATH": SHELL_PATH, "HOME": str(tmp_path / "nohome"), "OBSIDIAN_VAULT_ROOT": str(tmp_path / "vaults")}
     result = subprocess.run(["bash", str(RESOLVER)], capture_output=True, text=True, env=env, cwd=tmp_path)
     assert result.returncode == 2
     _same_env_for_python(monkeypatch, tmp_path, env)
@@ -164,7 +169,7 @@ def test_root_alone_names_no_primary_vault(monkeypatch, tmp_path):
 @pytest.mark.skipif(not shutil.which("bash"), reason="bash not available")
 def test_shell_resolver_exits_2_with_nothing_configured(tmp_path):
     """Exit 2 is the signal to ask the user, and both halves rely on it."""
-    env = {"PATH": "/usr/bin:/bin", "HOME": str(tmp_path / "nohome")}
+    env = {"PATH": SHELL_PATH, "HOME": str(tmp_path / "nohome")}
     result = subprocess.run(
         ["bash", str(RESOLVER)], capture_output=True, text=True, env=env, cwd=tmp_path
     )
@@ -175,7 +180,7 @@ def test_shell_resolver_exits_2_with_nothing_configured(tmp_path):
 @pytest.mark.skipif(not shutil.which("bash"), reason="bash not available")
 def test_shell_resolver_exits_3_when_the_directory_is_missing(tmp_path):
     env = {
-        "PATH": "/usr/bin:/bin",
+        "PATH": SHELL_PATH,
         "HOME": str(tmp_path / "nohome"),
         "OBSIDIAN_VAULT_ROOT": str(tmp_path / "vaults"),
     }
@@ -185,3 +190,74 @@ def test_shell_resolver_exits_3_when_the_directory_is_missing(tmp_path):
     )
     assert result.returncode == 3
     assert result.stdout.strip() == str(tmp_path / "vaults" / "confluence-GONE")
+
+
+# --- the user settings files, both halves --------------------------------------
+
+
+def _shell(tmp_path: Path, home: Path, *args: str) -> subprocess.CompletedProcess:
+    env = {"PATH": SHELL_PATH, "HOME": str(home)}
+    return subprocess.run(["bash", str(RESOLVER), *args], capture_output=True, text=True,
+                          env=env, cwd=tmp_path)
+
+
+def _python_home(monkeypatch, tmp_path: Path, home: Path) -> None:
+    for key in (*VAULT_KEYS, "AI_CONFIG_HOME"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.chdir(tmp_path)
+
+
+@pytest.mark.skipif(not shutil.which("bash"), reason="bash not available")
+def test_both_halves_read_the_marketplace_settings_file(monkeypatch, tmp_path):
+    vault = tmp_path / "vaults" / "main-vault"
+    vault.mkdir(parents=True)
+    home = tmp_path / "home"
+    settings = home / ".config" / "ai" / "scouting" / "config.json"
+    settings.parent.mkdir(parents=True)
+    settings.write_text(f'{{"OBSIDIAN_VAULT_PATH": "{vault}"}}')
+
+    result = _shell(tmp_path, home)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == str(vault)
+    _python_home(monkeypatch, tmp_path, home)
+    assert primary_vault() == vault
+
+
+@pytest.mark.skipif(not shutil.which("bash"), reason="bash not available")
+def test_the_plugin_settings_file_wins_over_the_marketplace_one(monkeypatch, tmp_path):
+    home = tmp_path / "home"
+    base = home / ".config" / "ai" / "scouting"
+    (base / "obsidian-vault").mkdir(parents=True)
+    (base / "config.json").write_text('{"CONFLUENCE_SYNC_PROJECT": "/from/marketplace"}')
+    (base / "obsidian-vault" / "config.json").write_text('{"CONFLUENCE_SYNC_PROJECT": "/from/plugin"}')
+
+    result = _shell(tmp_path, home, "--key", "CONFLUENCE_SYNC_PROJECT")
+    assert result.stdout.strip() == "/from/plugin"
+    _python_home(monkeypatch, tmp_path, home)
+    from confluence_sync.config import lookup_setting
+
+    assert lookup_setting("CONFLUENCE_SYNC_PROJECT", None, None) == "/from/plugin"
+
+
+@pytest.mark.skipif(not shutil.which("bash"), reason="bash not available")
+def test_the_former_dotenv_is_read_only_without_a_settings_file(monkeypatch, tmp_path, capsys):
+    vault = tmp_path / "vaults" / "main-vault"
+    vault.mkdir(parents=True)
+    home = tmp_path / "home"
+    former = home / ".config" / "scouting-marketplace" / ".env"
+    former.parent.mkdir(parents=True)
+    former.write_text(f"OBSIDIAN_VAULT_PATH={vault}\n")
+
+    result = _shell(tmp_path, home)
+    assert result.stdout.strip() == str(vault)
+    assert "deprecated" in result.stderr
+    _python_home(monkeypatch, tmp_path, home)
+    assert primary_vault() == vault
+    assert "deprecated" in capsys.readouterr().err
+
+    settings = home / ".config" / "ai" / "scouting" / "config.json"
+    settings.parent.mkdir(parents=True)
+    settings.write_text("{}")
+    assert _shell(tmp_path, home).returncode == 2
+    assert primary_vault() is None
