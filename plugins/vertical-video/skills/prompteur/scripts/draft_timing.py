@@ -59,6 +59,8 @@ def tokens(line):  # as prep_voice.py align(): spaced French punctuation sticks 
 
 def syllables(w):
     w = w.lower().replace("'", " ").replace("’", " ")
+    if re.fullmatch(r"000[.,:;?!…]*", w):
+        return 1  # the thousands group of « 15 000 » is read « mille », not three digits
     n = len(VOWELS.findall(w))
     if re.search(r"[^aeiouy\W]es?\b", w) and n > 1 and not re.search(r"(é|è)es?\b", w):
         n -= 1  # mute final e: « excuse » is 2 syllables, not 3

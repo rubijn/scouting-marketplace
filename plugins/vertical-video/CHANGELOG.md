@@ -1,5 +1,10 @@
 # Changelog — vertical-video
 
+## 0.1.1
+
+- `prompteur`: `draft_timing.py` counts the thousands group of a number such as « 15 000 » as
+  one syllable (« mille »), not as three digits read one by one.
+
 ## 0.1.0
 
 First public version.

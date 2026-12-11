@@ -6,6 +6,8 @@ filters:
 formulas:
   rank: if(priority == "high", 1, if(priority == "medium", 2, 3))
   age: if(created_at, (today() - date(created_at)).days, "")
+  score: if(rating, rating, 3)
+  interest: '"★".repeat(formula.score) + "☆".repeat(5 - formula.score)'
 properties:
   file.name:
     displayName: TODO
@@ -21,6 +23,10 @@ properties:
     displayName: Days open
   lab:
     displayName: Lab
+  rating:
+    displayName: Rating /5
+  formula.interest:
+    displayName: Interest
 views:
   - type: table
     name: Open
@@ -29,6 +35,8 @@ views:
         - status != "done"
         - status != "dropped"
     order:
+      - rating
+      - formula.interest
       - file.name
       - priority
       - status
@@ -37,6 +45,8 @@ views:
       - daily
       - formula.age
     sort:
+      - property: formula.score
+        direction: DESC
       - property: formula.rank
         direction: ASC
       - property: created_at
@@ -47,11 +57,16 @@ views:
       property: status
       direction: ASC
     order:
+      - rating
+      - formula.interest
       - file.name
       - priority
       - file.tags
       - source
       - daily
+    sort:
+      - property: formula.score
+        direction: DESC
   - type: table
     name: By priority
     filters:
@@ -62,11 +77,16 @@ views:
       property: formula.rank
       direction: ASC
     order:
+      - rating
+      - formula.interest
       - file.name
       - priority
       - status
       - file.tags
       - source
+    sort:
+      - property: formula.score
+        direction: DESC
   - type: table
     name: Done
     filters:
@@ -74,6 +94,8 @@ views:
         - status == "done"
         - status == "dropped"
     order:
+      - rating
+      - formula.interest
       - file.name
       - status
       - done_at
@@ -88,6 +110,8 @@ views:
       and:
         - if(lab, true, false)
     order:
+      - rating
+      - formula.interest
       - file.name
       - status
       - lab
@@ -95,5 +119,7 @@ views:
       - source
       - formula.age
     sort:
+      - property: formula.score
+        direction: DESC
       - property: created_at
         direction: ASC

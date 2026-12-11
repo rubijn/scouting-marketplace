@@ -36,7 +36,7 @@ Restart Claude Code after installing or updating.
    It writes `~/.config/ai/scouting/config.json`, shared by every plugin of the marketplace.
    Where every setting and secret lives: [`references/config.md`](references/config.md).
 
-2. **Its layout.** The skills write to fixed folders and read four templates and three Bases:
+2. **Its layout.** The skills write to fixed folders and read four templates and five Bases:
    see [`references/vault-layout.md`](references/vault-layout.md). Copy the starter files
    into a new vault:
 

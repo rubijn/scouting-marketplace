@@ -43,7 +43,25 @@ The file names, spaces included, are what the skills look for.
 | --- | --- | --- |
 | `_bases/Learning.base` | tag `learning`, `tutorial` or `article` | repo and lecture notes, with a `Lang` column read from the folder |
 | `_bases/Skills.base` | tag `ai/skills` | skill notes; the *Inventory* view keeps `ai/skills/inventory` (installed here) |
-| `_bases/Todo.base` | tag `todo` and folder `todo/` | todo notes by status and priority |
+| `_bases/Todo.base` | tag `todo` and folder `todo/` | todo notes by rating, status and priority |
+| `_bases/Reading list.base` | tag `locale/en` and `reviewed == false` | the notes not read yet |
+| `_bases/Scouting ranking.base` | folder `scouting/` and tag `locale/en` | repo and lecture notes ranked by `rating` |
+
+The last two filter on **one** locale, so a note and its translation do not show twice: the
+starter files say `locale/en`; change that tag to your reading locale (the first code of
+`SCOUTING_LOCALES`) after copying them.
+
+## Reading flag and rating
+
+Two properties belong to the user; a skill writes them once and never again:
+
+| Property | On | Written as | Meaning |
+| --- | --- | --- | --- |
+| `reviewed` | every note a scouting run produces, every locale | `false` | a checkbox the user ticks once the note is read |
+| `rating` | every note under `scouting/` and `todo/` | `3` | the user's interest, 1 to 5 stars. Not `stars`, the star count of a repository |
+
+A translation copies both. A re-run, a back-fill or an update never overwrites a value
+already there.
 
 A note joins a Base by its frontmatter, never by editing the `.base` file. When a skill writes
 a note, it reads the Base's actual filter first.

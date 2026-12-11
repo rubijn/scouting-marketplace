@@ -26,6 +26,7 @@ commands check them. Both skills read it first, from the current directory or th
   "digests": {
     "dir": "content/digests",
     "file": "{id}.yaml",
+    "week_start": "monday",
     "linkedin": "{id}.linkedin.en.md"
   },
   "social": {
@@ -67,6 +68,7 @@ skill.
 | `articles.editorial_line` | `article` | optional: a project file that replaces the plugin's `references/editorial-line.md`. A value starting with `references/` means the plugin's own file |
 | `articles.diagrams`, `articles.diagrams_guide` | `article` | optional: where the static HTML of a diagram goes, and the project's document that says how to write it. Without them, a diagram stays a mermaid block or a table |
 | `digests.dir`, `digests.file` | `digest` | where a digest file goes |
+| `digests.week_start` | `digest` | optional: the weekday a week digest is published on and its period starts from, in English (`monday` … `sunday`). Default `monday`: the ISO week, published the Monday after. `friday`: Friday to Thursday, published that Friday (`references/digest-format.md`) |
 | `digests.linkedin` | `digest` | optional: file name of the LinkedIn draft of a week digest, in `digests.dir`. Absent: no LinkedIn draft |
 | `social.dir` | `article` | optional: folder of the article's social files. Absent: no social step |
 | `social.hooks` | `article` | `list` (default): the hooks go into the article's item of the list file (`social`, `social_<lang>`, `social_tags`); `frontmatter`: into the article's frontmatter |

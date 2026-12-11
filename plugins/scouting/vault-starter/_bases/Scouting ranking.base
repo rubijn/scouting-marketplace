@@ -1,0 +1,94 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.inFolder("scouting")
+    - file.hasTag("locale/en")
+formulas:
+  score: if(rating, rating, 3)
+  interest: '"★".repeat(formula.score) + "☆".repeat(5 - formula.score)'
+  kind: if(file.folder.contains("/lectures"), "lecture", if(file.folder.contains("/repos"), "repo", if(file.folder.contains("/courses"), "course", "other")))
+properties:
+  file.name:
+    displayName: Note
+  rating:
+    displayName: Rating /5
+  formula.interest:
+    displayName: Interest
+  formula.kind:
+    displayName: Type
+  reviewed:
+    displayName: Read
+  created_at:
+    displayName: Added
+  summary:
+    displayName: Summary
+views:
+  - type: table
+    name: Ranking
+    order:
+      - rating
+      - formula.interest
+      - file.name
+      - formula.kind
+      - reviewed
+      - created_at
+      - summary
+    sort:
+      - property: formula.score
+        direction: DESC
+      - property: created_at
+        direction: DESC
+  - type: table
+    name: Top (4-5)
+    filters:
+      and:
+        - formula.score >= 4
+    order:
+      - rating
+      - formula.interest
+      - file.name
+      - formula.kind
+      - reviewed
+      - created_at
+      - summary
+    sort:
+      - property: formula.score
+        direction: DESC
+      - property: created_at
+        direction: DESC
+  - type: table
+    name: By rating
+    groupBy:
+      property: formula.score
+      direction: DESC
+    order:
+      - rating
+      - formula.interest
+      - file.name
+      - formula.kind
+      - reviewed
+      - created_at
+      - summary
+    sort:
+      - property: formula.score
+        direction: DESC
+      - property: created_at
+        direction: DESC
+  - type: table
+    name: By type
+    groupBy:
+      property: formula.kind
+      direction: ASC
+    order:
+      - rating
+      - formula.interest
+      - file.name
+      - formula.kind
+      - reviewed
+      - created_at
+      - summary
+    sort:
+      - property: formula.score
+        direction: DESC
+      - property: created_at
+        direction: DESC

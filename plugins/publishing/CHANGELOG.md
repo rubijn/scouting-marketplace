@@ -1,5 +1,11 @@
 # Changelog — publishing
 
+## 0.3.0
+
+- `digest`: the week of a week digest is configurable. New optional key `digests.week_start`
+  in the site contract (default `monday`: the ISO week, published the Monday after). With
+  `friday`, a digest covers Friday to Thursday and is published that Friday.
+
 ## 0.2.0
 
 - **Configuration convention** (`references/config.md`). The vault path moves to

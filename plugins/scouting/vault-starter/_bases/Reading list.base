@@ -1,0 +1,43 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.hasTag("locale/en")
+    - reviewed == false
+formulas:
+  kind: if(file.folder.contains("/lectures"), "lecture", if(file.folder.contains("/repos"), "repo", if(file.folder.contains("ai/skills"), "skill", if(file.folder.contains("knowledge/software"), "software", "other"))))
+properties:
+  file.name:
+    displayName: Note
+  formula.kind:
+    displayName: Type
+  reviewed:
+    displayName: Read
+  created_at:
+    displayName: Added
+  summary:
+    displayName: Summary
+views:
+  - type: table
+    name: To read
+    order:
+      - reviewed
+      - file.name
+      - formula.kind
+      - created_at
+      - summary
+    sort:
+      - property: created_at
+        direction: DESC
+  - type: table
+    name: By type
+    groupBy:
+      property: formula.kind
+      direction: ASC
+    order:
+      - reviewed
+      - file.name
+      - created_at
+      - summary
+    sort:
+      - property: created_at
+        direction: DESC

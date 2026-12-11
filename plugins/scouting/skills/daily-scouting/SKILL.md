@@ -341,7 +341,9 @@ contract with the vault, and second-guessing it is how two components start disa
 about the same folder. Take the path from its own final report; if it did not name one,
 find it with the §4 URL search, which now matches the note it just wrote.
 
-Three things do remain yours after a dispatch. The **mermaid rule** in §7 applies to every
+Four things do remain yours after a dispatch. The **review flag** of §7 goes on every note
+the sibling wrote in this run, canonical and translations: add `reviewed: false` with
+`Edit` when it is missing, and never touch a `reviewed:` already there. The **mermaid rule** in §7 applies to every
 note this run produces, so if the source describes a workflow, pipeline or architecture
 and the written note has no diagram, add one with `Edit`. The **media** of
 `references/media.md` too: when the sibling returned a note without pictures, add the
@@ -384,6 +386,16 @@ The note has to be worth more than the URL it replaces. Frontmatter first, in th
 | `activity` | `active` · `dormant` · `dead`, judged from `last_activity` — see below |
 | `latest_release` | only if the project tags releases |
 | `created_at` | today's date from `date +%F`. `{{date}}` only expands inside Obsidian's Templates plugin, so a file write must substitute it — a literal `{{date}}` left in frontmatter is a broken note |
+| `rating` | `3`, always, on a new note: the user's interest from 1 to 5 stars. Not `stars`, which is the repository's star count |
+| `reviewed` | `false`, always. A checkbox property: the user ticks it once they have read the note |
+
+**`reviewed` and `rating` belong to the user.** Every note a run produces carries
+`reviewed: false`, whoever wrote it (§6), in every locale, because a translation copies the
+frontmatter unchanged; every note under `scouting/` also carries `rating: 3`. The vault's
+`Reading list.base` lists the notes of the reading locale (§11) that still have
+`reviewed: false`, and `Scouting ranking.base` sorts on `rating`. Only the user changes
+them afterwards: a re-run, a back-filled translation or a media back-fill never writes
+`reviewed` or `rating` on a note that already has it.
 
 **`activity` is a judgement, and `last_activity` is the evidence for it.** Ship both:
 the verdict is what a reader wants and the date is what lets them check it a year later.
@@ -529,6 +541,7 @@ saved: don't write a second one.
 | `tags` | `todo`; one action tag (below); the subject tags of the scouting note (`ai/agents`, `ai/llm`, …), no `article`/`type/*`; `locale/<lang>` |
 | `status` | `todo`. `done` when this run completed it (§3.1), with `done_at:` today. Never `doing` — only the user starts a task |
 | `priority` | `high` · `medium` · `low`, by the rule below |
+| `rating` | `3` on a new todo: the user's interest from 1 to 5 stars, which `Todo.base` sorts on first. Never overwrite one already there |
 | `action` | the TODO text verbatim, quoted |
 | `source` | `"[[<scouting note>]]"`, the canonical note |
 | `link` | the main URL of the block, so the URL search in §4 finds the todo too |
@@ -596,6 +609,8 @@ real contract and a note written against a remembered one is silently invisible.
 | `Learning.base` | tag `learning` **or** `tutorial` **or** `article` | a repo note from §7 |
 | `Skills.base` | tag `ai/skills` | `skill-note` supplies it |
 | `Todo.base` | tag `todo` **and** folder `todo/` | a todo note from §8 |
+| `Reading list.base` | tag `locale/<reading locale>` **and** `reviewed == false` | every note of the run, through `reviewed: false` (§7) |
+| `Scouting ranking.base` | folder `scouting/` **and** tag `locale/<reading locale>` | a repo or lecture note from §7, ranked by `rating` |
 | any Base of the user's own | read its filter | only what its filter matches. A repo the user actually clones and runs belongs wherever the vault keeps its projects, not `scouting/` |
 
 Every note you write carries **tags**, **`categories`**, and is **400 bytes or more**. A
@@ -646,17 +661,24 @@ Use `Edit` with the URL as the match, so nothing else can move. The wikilink tex
 the note's **filename without `.md`**, because that is what Obsidian resolves; if the
 display name differs, `[[file-name|Display Name]]` keeps the link live.
 
-A note written in several locales, by this skill or a sibling, gets the canonical link
-first and each translation after it, labelled by its locale:
+A note written in several locales, by this skill or a sibling, gets the link of the
+**reading locale first**, titled with the note's name, then every other locale after
+` - `, labelled by its code. The reading locale is the **first** code of
+`SCOUTING_LOCALES` (`fr` for `fr,en`); it is not the canonical locale
+(`references/locales.md`). The user reads the daily note in their own language:
 
 ```diff
 -* https://github.com/lyogavin/airllm
-+* [[AirLLM]] · [[AirLLM (fr)|fr]]
++* [[AirLLM (fr)|AirLLM]] - [[AirLLM|en]]
 ```
 
+When the reading locale is the canonical one (`en,fr`, or a note sourced in French whose
+canonical is `fr`), the bare name comes first: `[[AirLLM]] - [[AirLLM (fr)|fr]]`.
+
 **A block with several links filed as one note** (§3): the first link line becomes the
-wikilink, and each other link line becomes `* [[Note]] (source 2)`, `(source 3)` — so every
-line the user wrote is still there, and a re-run sees no bare URL left.
+wikilink, and each other link line becomes `* [[Note (fr)|Note]] (source 2)`, `(source 3)`,
+pointing at the reading-locale note — so every line the user wrote is still there, and a
+re-run sees no bare URL left.
 
 **A TODO line** gets its todo note linked, keeping the prefix and the user's words:
 

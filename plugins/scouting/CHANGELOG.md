@@ -1,5 +1,19 @@
 # Changelog — scouting
 
+## 0.3.0
+
+- `daily-scouting`: every note a run produces, dispatched ones included, carries
+  `reviewed: false` in every locale, a checkbox the user ticks once read. A run never
+  overwrites a `reviewed:` already present.
+- `daily-scouting`: a new note under `scouting/` and a new todo carry `rating: 3`, the user's
+  interest from 1 to 5 stars; never overwritten afterwards.
+- `daily-scouting`: the daily note now links the reading-locale note first (the first code of
+  `SCOUTING_LOCALES`), then the others after ` - `: `[[AirLLM (fr)|AirLLM]] - [[AirLLM|en]]`,
+  replacing `[[AirLLM]] · [[AirLLM (fr)|fr]]`. `(source N)` lines point at that note too.
+- `vault-starter/`: new `Reading list.base` (notes not read yet) and `Scouting ranking.base`
+  (notes ranked by rating); `Todo.base` shows and sorts on the rating; the learning and todo
+  templates carry the new properties. `references/vault-layout.md` documents them.
+
 ## 0.2.0
 
 - **Configuration convention** (`references/config.md`). Settings move to JSON files under

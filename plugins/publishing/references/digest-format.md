@@ -7,7 +7,16 @@ turned into an article still find readers.
 Two modes, told by the id:
 
 - `YYYY-MM-DD`: a **day**;
-- `YYYY-Www`: an ISO **week**, Monday to Sunday (`2026-W48` = 2026-11-23 → 2026-11-29).
+- `YYYY-Www`: a **week**, named after an ISO week. By default it is that ISO week, Monday to
+  Sunday (`2026-W48` = 2026-11-23 → 2026-11-29), published the Monday after.
+
+A site that publishes on another day sets `digests.week_start` in its site contract (a weekday
+in English, default `monday`). The rule is the same for every value: the digest covers the
+**7 days that end the day before `week_start` in the ISO week of its id**, and is published
+the next day, on `week_start`. With `friday`, `2026-W50` covers Friday 2026-12-04 to Thursday
+2026-12-10 and comes out on Friday 2026-12-11. The site's own check (`commands.digest_dry`)
+computes the same span; when the two disagree, the site's tooling is right and the contract
+needs fixing.
 
 ## 1. The file
 
@@ -37,7 +46,8 @@ items:                          # order = published order
   appears in no published text.
 - `daily` must be a slug the list file already publishes.
 - The site's list file gets one `digest` item (in the shape its header documents) under the
-  **publication date**: the Monday after a week digest, the same or next day for a day digest.
+  **publication date**: the day after a week digest's period ends (the Monday after by default,
+  see `digests.week_start` above), the same or next day for a day digest.
 
 The site's tooling never reads the daily notes: it sees only this file, which keeps private
 directives and `TODO`s out of anything that sends.

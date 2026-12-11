@@ -40,6 +40,10 @@ with the longer list. The next run back-fills the missing translations (see *Ded
 
 ## Canonical and translations
 
+The **reading locale** is the first code of `SCOUTING_LOCALES`: the language the user reads
+their daily note in, linked first there (`daily-scouting` § 11). It is independent of the
+canonical locale.
+
 One locale is **canonical**: `en` when it is among the chosen ones, else the first listed.
 Sources are overwhelmingly English, so the canonical note is written from the research and
 every other locale is a translation **of that note**, never a second research pass over

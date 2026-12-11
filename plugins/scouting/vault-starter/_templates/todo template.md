@@ -8,6 +8,7 @@ tags:
 status: todo
 lab: ""
 priority: medium
+rating: 3
 action: ""
 source: ""
 link: ""

@@ -38,7 +38,10 @@ or from the source; every URL is one the note gives (`link`, `source`, `sources`
 
 1. **Period and paths.** `V=$(bash "${CLAUDE_PLUGIN_ROOT}/scripts/resolve-vault.sh")`; exit `2`:
    ask where the vault lives ([references/vault-resolution.md](../../references/vault-resolution.md)).
-   The id gives the mode and the days (a week is Monday to Sunday). Check that the digest file
+   The id gives the mode and the days: a week is Monday to Sunday of its ISO week, unless
+   `digests.week_start` of the site contract moves it (digest-format.md, top: the 7 days ending
+   the day before `week_start` in that ISO week). Say the period you computed, with both dates,
+   before reading anything. Check that the digest file
    does not exist yet; if it does, ask whether to rework it.
 2. **Candidates.** Read the daily note of every day of the period that exists
    (`V/daily/<YYYY>/<MM>/<date>.md`, else `V/daily/<date>.md`; the vault's own layout wins if it
@@ -68,7 +71,8 @@ or from the source; every URL is one the note gives (`link`, `source`, `sources`
    `humaniseur-fr` (embedded mode, register "courant"); another language gets a careful reread.
    They change no fact, name, number or link; if they do, keep the original wording.
 7. **Add the item** to the list file, in the shape its header documents, under the publication
-   date (§ 1: the Monday after a week, the same or next day for a day).
+   date (§ 1: the day after a week's period ends, so the Monday after by default or the
+   `digests.week_start` day; the same or next day for a day).
 8. **Check.** `commands.check`, then `commands.digest_dry` when present. Fix every failure in the
    digest file (a failing URL: another link of the note, or ask; a post over its limit: shorten
    titles, never cut) and loop until both pass. A dry run that reports the page as not deployed
