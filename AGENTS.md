@@ -30,11 +30,20 @@ matters, write it here, in the skill or its `references/`.
 `python3 tools/validate.py` enforces generic patterns and, locally, the private patterns of
 `.leak-patterns` (gitignored). Never copy those patterns into a tracked file.
 
+`tools/validate.py` and `tools/bump.py` are the generic repository tools of the
+`marketplace-init` skill (plugin `conventions` of `rubijn/repo-kit-marketplace`), each with a
+`TOOL_VERSION`: never edit them here. The `marketplace-lint` skill fails a modified copy
+(TLS-01) and `marketplace-init --update-tools .` refreshes them. This repository's choices
+(license, resolver reference, leak gate) are keys of `marketplace.config.json`; a check it lacks
+is proposed upstream. CI: `.github/workflows/validate.yml`.
+
 ## Commands
 
 ```bash
 python3 tools/sync-shared.py                     # copy shared/ into the plugins
-python3 tools/validate.py                        # house checks + leak gate
+python3 tools/sync-shared.py --check             # the copies are current (CI runs it)
+python3 tools/validate.py --base-ref origin/main # house checks + leak gate (settings: marketplace.config.json)
+python3 tools/bump.py bump patch --changed       # plugin.json and catalog together, per changed plugin
 python3 -I -m unittest discover -s tools/tests -t tools/tests   # the configuration resolver
 claude plugin validate . --strict                # the catalog
 claude plugin validate plugins/<name> --strict   # one plugin
