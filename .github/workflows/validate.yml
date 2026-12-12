@@ -2,7 +2,8 @@
 #
 #   checks — tools/validate.py (the generic house checks; the leak gate runs on its generic
 #            patterns only, the private ones are a local, gitignored file), the shared copies,
-#            and every test suite. Standard library only.
+#            and every stdlib test suite.
+#   exporter — the Confluence exporter, a uv project with its own dependencies: pytest.
 #   cli    — the Claude CLI: catches what the official validator adds to the manifest schema.
 
 name: validate
@@ -36,10 +37,20 @@ jobs:
       - name: Tests of each skill
         run: |
           set -eu
-          for d in $(find plugins -type d -name tests -not -path '*/__pycache__/*' | sort); do
+          for d in $(find plugins -type d -name tests -not -path '*/__pycache__/*' -not -path '*/confluence-exporter/*' | sort); do
             echo "== $d"
             python3 -I -m unittest discover -s "$d" -t "$d"
           done
+
+  exporter:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plugins/obsidian-vault/scripts/confluence-exporter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv run --frozen pytest -q
 
   cli:
     runs-on: ubuntu-latest
