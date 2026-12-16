@@ -342,11 +342,13 @@ contract with the vault, and second-guessing it is how two components start disa
 about the same folder. Take the path from its own final report; if it did not name one,
 find it with the §4 URL search, which now matches the note it just wrote.
 
-Four things do remain yours after a dispatch. The **review flag** of §7 goes on every note
+Five things do remain yours after a dispatch. The **review flag** of §7 goes on every note
 the sibling wrote in this run, canonical and translations: add `reviewed: false` with
 `Edit` when it is missing, and never touch a `reviewed:` already there. The **mermaid rule** in §7 applies to every
 note this run produces, so if the source describes a workflow, pipeline or architecture
-and the written note has no diagram, add one with `Edit`. The **media** of
+and the written note has no diagram, add one with `Edit`. **Pros and cons** and **Devil's
+advocate** (§7) are yours too: add both with `Edit`, in the canonical note and each
+translation, just before the sibling's last section (`# Related`), at its heading level. The **media** of
 `references/media.md` too: when the sibling returned a note without pictures, add the
 source images (and a drawn SVG when that file's criteria call for one) into
 `_assets/software/<slug>/` or `_assets/skills/<slug>/`, embedded with `Edit` in the
@@ -458,6 +460,16 @@ note exists for.
 
 A ```mermaid diagram whenever the source describes a workflow, pipeline or architecture.
 
+## Pros and cons
+
+**Pros** — what speaks for it, from the source and the checks.
+
+**Cons** — what it costs, lacks or leaves out.
+
+## Devil's advocate
+
+One paragraph, written by you: the strongest case against the source, or against using it.
+
 ## Links
 
 - Repo — https://github.com/owner/repo
@@ -467,6 +479,26 @@ A ```mermaid diagram whenever the source describes a workflow, pipeline or archi
 
 [[Some Note]] · [[Learning]]
 ```
+
+### Pros and cons, and the devil's advocate
+
+**Every note of the run carries both sections**, in this order, just before the links: the
+repo and lecture notes written here, and the notes a sibling skill wrote (§6). Todo notes do
+not. They are translated like the rest (`## Pour et contre`, `## Avocat du diable` in `fr`).
+
+- **Pros and cons** weighs the subject: the tool, the method or the argument, not the video
+  or page that presents it. Two to four short points a side, each traceable to something the
+  note already states or cites: a licence, a price, a measured result, a missing test. No
+  filler to balance the two sides; when a side is thin, say so.
+- **Devil's advocate** is your own reasoning, not a summary of the cons. In one paragraph,
+  argue as well as you can against the note's main conclusion: the assumption it rests on, who
+  gains from the claim, the simpler thing that would do the job, what would make it wrong. End
+  with the fact or test that would settle it. When the note is already critical, argue the
+  other way and defend the source.
+- Open that paragraph with a marker that it is your opinion (`*Claude's view, not the
+  source's.*`), so no reader or later article quotes it as a fact from the source. Invent no
+  figure, quote or event to make the case; a fact you need and did not read gets checked or
+  left out.
 
 ### Pictures
 
@@ -698,6 +730,8 @@ read **the file, not your summary of it**, and report back:
 > the project is, what it is for, and why it matters), **correctly placed** (the folder
 > matches `references/vault-layout.md`), and **correctly tagged**
 > (the tags exist elsewhere in the vault; the frontmatter satisfies the Base it claims).
+> Check that the pros and cons trace to the note or its source, and that the devil's advocate
+> paragraph is marked as an opinion and states no unsourced fact.
 > If it embeds pictures, check that every embed resolves to a file under `_assets/`, every
 > caption names its source, every picture supports a sentence of the note, and the
 > translations embed the same files. Quote what is wrong. Do not edit the file.
