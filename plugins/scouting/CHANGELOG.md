@@ -1,5 +1,13 @@
 # Changelog — scouting
 
+## 0.4.0
+
+- `daily-scouting`: every note of a run, dispatched ones included, now carries two sections
+  before its links. `Pros and cons` weighs the subject from what the note states. `Devil's
+  advocate` is one paragraph of Claude's own reasoning against the note's main conclusion,
+  marked as an opinion and ending with what would settle it. Both are translated; existing
+  notes are not back-filled.
+
 ## 0.3.2
 
 - `daily-scouting`: the Raindrop tags of a block now ask for a todo note. `#todo` alone
