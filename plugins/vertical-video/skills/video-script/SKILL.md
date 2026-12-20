@@ -46,7 +46,7 @@ From a source to a script the author can record, then (after the render) the sub
    installed (`humaniseur-fr` for French, `humanizer` for English): spoken register, no AI tics. Never let it
    change a fact or a number.
 6. **Fresh review.** Run a subagent that did not write the script, with `script-rules.md` § Review grid
-   (R1–R11) and the source. It returns **criterion | remark | proposed fix**. Fix what holds, and show the
+   (R1–R12) and the source. It returns **criterion | remark | proposed fix**. Fix what holds, and show the
    author the script with the remarks and what you changed.
 7. **Check** every fact of the hook, narration and caption against the source once more, then stop: give the
    paths, the word count and the estimated length (about 2.5 spoken words a second), and the next step
