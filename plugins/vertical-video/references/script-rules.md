@@ -27,6 +27,16 @@ first frame (no greeting, no logo, no "episode 3": the number is in the channel 
 episode, **one sentence** answering the previous episode's question; before the loop, **one question**
 (about 2 s) that the next episode answers and that can be solved with what this one showed.
 
+**The previous question, on screen.** A viewer who did not see the previous episode, or saw it days ago,
+does not hear that answer as an answer: a « No: … » right after the hook comes from nowhere. While the
+answering sentence is said, the screen therefore shows **the previous episode's question, big**: a panel at
+the top of the board, labelled with the episode (« ÉPISODE 12 : »), its text at least 32 px, in the video's
+pronouns (the « she » of the hook, not the « it » of the old wording), shortened to 4 to 6 words when the
+full question would not be read in time (« Sait-elle répondre ? »). It is a **mandatory** element of that
+screen, from the cut, and it replaces any small « answer to episode N » note. Its reading costs about 1 to
+1.5 s of hold on that screen: accepted. The voice stays as it is: the answer is not lengthened to repeat
+the question.
+
 ## Writing
 
 - one sentence per line, **15 words at most**, spoken style (simple sentences, "you", "we");
@@ -77,6 +87,7 @@ of meaning (never an article alone at the end of a line), written from the real 
 | R9 | **The case before the rule** | A rule or a new word is **shown on a concrete case at least one sentence before** it is stated or named. |
 | R10 | **Every comparison in numbers** | Each word of quantity or comparison said aloud (close, limited, more, less, a lot, expensive, long) has, on the same board, **at least two comparable numbers**, sourced as in R1. |
 | R11 | **One question per board** | Each board, hook and end aside, holds **at least one question to the viewer** that the next screen answers. The closing question comes on top. |
+| R12 | **The previous question, shown** | From the second episode of a series, the screen of the answering sentence shows the previous episode's question in a labelled panel (« ÉPISODE N : »), at least 32 px, mandatory from the cut (see Structure). |
 
 The reviewer returns a table **criterion | remark | proposed fix**; Claude fixes and shows remarks and
 fixes to the author with the script.

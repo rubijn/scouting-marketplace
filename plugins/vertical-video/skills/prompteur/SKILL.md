@@ -54,7 +54,9 @@ text file is awkward; this skill gives them a page made for it. The page is in F
    Never change `text`: it must stay identical to `narration.md`.
 4. **Build.** `python3 -I "$S/scripts/build_prompteur.py" D` writes `D/prompteur.html`, a single file with
    no network access (no CDN, no font download), so it opens offline. It stops if a line differs from
-   `narration.md` or an emphasis is not in its line.
+   `narration.md` or an emphasis is not in its line. When the episode has a `storyboard.json`, run
+   `storyboard.py html D` (skill `storyboard`) right after: the storyboard page then links the teleprompter
+   (« Prompteur ↗ »), and the author opens it from there.
 5. **Look at it.** Open `D/prompteur.html` headless (or in a browser), check there is no console error, that
    the first sentence is shown with its tone, and that the next/previous lines are there. Then give the
    author the path and the controls: `espace` play/pause (3-2-1 before the first start) · `←` `→` sentence ·

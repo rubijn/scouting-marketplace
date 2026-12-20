@@ -55,7 +55,9 @@ else `timing.draft.json`, and refuses the final pass when `storyboard.py check` 
    else `npx hyperframes@$HYPERFRAMES_VERSION` (default pinned version in `storyboard.py`).
 4. **Page.** `python3 -I "$S/storyboard.py" html D` writes `D/storyboard.html` (offline, no network): one
    band per board with its headline, each screen's hold (and breath) and words, the warnings on top, the
-   total. Open it headless once (no console error), then give the author the path and what to do: tick or
+   total, and a « Prompteur ↗ » button to `D/prompteur.html` when that file exists (skill `prompteur`: run `html`
+   again after building the teleprompter, so the link is there). Open it headless once (no console error), then
+   give the author the path and what to do: tick or
    untick « obligatoire », change a viewing time, write a note, run **Mode chrono** once (stills in the
    episode's order, space to show one, space as soon as it is understood), then **Copier mes corrections**
    and paste here. Script and storyboard are validated in the same pass.

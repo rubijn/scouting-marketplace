@@ -1,5 +1,12 @@
 # Changelog — vertical-video
 
+## 0.1.2
+
+- `storyboard`: the page `storyboard.html` has a « Prompteur ↗ » button to the episode's `prompteur.html`
+  when that file exists; `prompteur` runs `storyboard.py html` again after its build so the link is there.
+- `video-script`: in a series, the screen of the sentence that answers the previous episode shows that
+  episode's question, big and labelled (« ÉPISODE N : »), as a mandatory element; review grid R12.
+
 ## 0.1.1
 
 - `prompteur`: `draft_timing.py` counts the thousands group of a number such as « 15 000 » as
