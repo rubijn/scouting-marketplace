@@ -89,6 +89,26 @@
         "shorts"
       ],
       "source": "./plugins/vertical-video"
+    },
+    {
+      "name": "humanizer",
+      "displayName": "Humanizer",
+      "description": "Remove the signs of AI writing from a text in any language, with one profile per language (English and French to start).",
+      "version": "0.1.0",
+      "author": {
+        "name": "rubijn",
+        "url": "https://github.com/rubijn"
+      },
+      "homepage": "https://github.com/rubijn/scouting-marketplace/tree/main/plugins/humanizer",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "writing",
+        "editing",
+        "multilingual",
+        "ai-writing"
+      ],
+      "source": "./plugins/humanizer"
     }
   ]
 }

@@ -14,6 +14,7 @@ each directory under `plugins/` is one plugin, installable on its own:
 | `scouting` | turns the links of a daily note into filed vault notes (`raindrop-daily`, `daily-scouting`, `skill-note`, `software-note`) |
 | `publishing` | writes a bilingual popular-science article from a vault note, and a digest of links (`article`, `digest`) |
 | `vertical-video` | scripts, storyboards, teleprompts and reviews a short vertical video (`video-script`, `storyboard`, `prompteur`, `video-review`) |
+| `humanizer` | removes the signs of AI writing from a text in any language, one profile per language (`humanize`) |
 
 The chain: links collected during the day → `scouting` files them as notes → `publishing`
 writes articles and digests from those notes → `vertical-video` turns an article into a video.
@@ -74,7 +75,10 @@ claude plugin install <plugin>@scouting
   cache keyed by version; an unbumped change is invisible.
 - **The plugin `name` is an immutable slug.** Relabel with `displayName`.
 - **Third-party skills are never copied here.** They are dependencies, listed in the plugin
-  README with their source and licence.
+  README with their source and licence. One exception, decided by the owner: `humanizer` adapts two MIT
+  skills into its language profiles, with their licences in `plugins/humanizer/LICENSES/`, their
+  authors and versions named in the profile headers and the plugin README. Such an adaptation keeps
+  its upstream licence text and never drops an author.
 
 ## Configuration: one convention
 
