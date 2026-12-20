@@ -16,6 +16,8 @@ header h1 { font-size:17px; margin:0; font-weight:700; }
 .total.alert { color:var(--warn); }
 button { background:#2a2a27; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:7px 12px; font:inherit; cursor:pointer; }
 button.primary { background:var(--accent); color:#0e0e0d; border-color:var(--accent); font-weight:700; }
+a.btn { background:#2a2a27; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:7px 12px; text-decoration:none; }
+a.btn:hover { border-color:var(--accent); }
 .consts { color:var(--muted); font:12px ui-monospace, monospace; }
 .state { font:12px ui-monospace, monospace; padding:3px 8px; border-radius:6px; background:#2a2a27; }
 .state.ok { background:#21402a; color:var(--ok); }
@@ -62,6 +64,7 @@ main { padding:16px; display:grid; gap:22px; }
   <span class="state" id="state"></span>
   <span class="consts" id="consts"></span>
   <span style="flex:1"></span>
+  __PROMPTEUR__
   <button id="chronoBtn" title="Une planche fixe s'affiche : espace dès que tu l'as comprise">Mode chrono</button>
   <button class="primary" id="copyBtn">Copier mes corrections</button>
 </header>

@@ -361,8 +361,12 @@ def cmd_html(d):
     sb = load(d / "storyboard.json")
     page = (pathlib.Path(__file__).parent / "storyboard.template.html").read_text(encoding="utf-8")
     data = json.dumps(sb, ensure_ascii=False).replace("</", "<\\/")
-    (d / "storyboard.html").write_text(page.replace("__DATA__", data).replace("__TITLE__", sb["episode"]),
-                                       encoding="utf-8")
+    # the teleprompter of the episode (skill prompteur), one click away once the storyboard is read
+    link = ('<a class="btn" id="prompteurLink" href="prompteur.html" target="_blank" rel="noopener" '
+            'title="Le prompteur de l\'épisode, pour enregistrer la voix">Prompteur ↗</a>'
+            if (d / "prompteur.html").is_file() else "")
+    (d / "storyboard.html").write_text(page.replace("__DATA__", data).replace("__TITLE__", sb["episode"])
+                                       .replace("__PROMPTEUR__", link), encoding="utf-8")
     print(f"-> {d / 'storyboard.html'}")
 
 
