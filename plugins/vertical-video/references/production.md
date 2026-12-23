@@ -4,8 +4,8 @@ The order of the steps and who validates what. The author validates three times;
 
 | # | Step | Who | Skill / tool | Output |
 | --- | --- | --- | --- | --- |
-| 1 | Script: `video.<lang>.md` and `narration.md`, then the humaniser of the video's language | Claude | `video-script` | script files |
-| 2 | Pedagogical review by a fresh subagent with the grid R1–R12; fixes | Claude | `video-script` | remarks and fixes, shown to the author |
+| 1 | Script: `video.<lang>.md` and `narration.md`, its opening chosen with `hooks.md` (blind panel if the author wants it), its length measured, then the humaniser of the video's language | Claude | `video-script` | script files |
+| 2 | Pedagogical review by a fresh subagent with the grid R1–R13; fixes | Claude | `video-script` | remarks and fixes, shown to the author |
 | 3 | HyperFrames composition (channel style, captions anchored under the diagram), elements revealed along the voice; stills of each screen's final state; reading times computed | Claude | `hyperframes`, your `gen.py`, `storyboard` | `gen.py`, `video/`, `storyboard.json`, `storyboard.html`, `planches/` |
 | 4 | **Validation 1**: script, screens, mandatory elements and times, in one pass; facts `[to verify]` settled; on the first episode, the reading constants calibrated with the chrono | **author** | `storyboard` | validated `storyboard.json` |
 | 5 | Silent montage on the validated times (`*.brouillon.mp4`, a name no publishing step accepts); the author watches it once if they wish | Claude | `prompteur` (`draft_timing.py`), `gen.py` | draft MP4, not versioned |

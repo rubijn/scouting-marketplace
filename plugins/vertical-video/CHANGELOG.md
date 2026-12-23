@@ -1,5 +1,13 @@
 # Changelog — vertical-video
 
+## 0.1.3
+
+- New reference `hooks.md`: what holds viewers on a subject (most seen against least seen), the first frame
+  readable at phone size, 8 openings on different angles, a blind simulated panel and what it cannot say,
+  what to read after publishing. `video-script` uses it and offers the panel; review grid R13.
+- Default length of a video made from an article: 65 to 70 s, never under 60 s (was 30 to 60 s).
+- The length is measured with `draft_timing.py`, no longer deduced from a number of words.
+
 ## 0.1.2
 
 - `storyboard`: the page `storyboard.html` has a « Prompteur ↗ » button to the episode's `prompteur.html`

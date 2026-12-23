@@ -11,7 +11,7 @@ sentence that names it.
 
 | Skill | Does |
 | --- | --- |
-| `/vertical-video:video-script` | from an article, a note or a topic: `narration.md` and `video.<lang>.md` (timed table, hooks, caption, checklist), a fresh review with a fixed grid; after the render, the SRT |
+| `/vertical-video:video-script` | from an article, a note or a topic: `narration.md` and `video.<lang>.md` (timed table, hooks, caption, checklist), openings compared and, on request, read by a blind simulated panel ([`references/hooks.md`](references/hooks.md)), a fresh review with a fixed grid; after the render, the SRT |
 | `/vertical-video:storyboard` | one still per screen, mandatory elements, reading floors, an offline page to review and time them, validation, `check` of a built composition, `master.json` |
 | `/vertical-video:prompteur` | the teleprompter page to record the voice; the silent-draft timing; laying the recorded voice on the validated storyboard |
 | `/vertical-video:video-review` | measures (ffmpeg), local OCR and layout checks, then a report of timestamped findings with the fix to make |
