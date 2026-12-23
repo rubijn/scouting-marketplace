@@ -21,7 +21,8 @@ commands check them. Both skills read it first, from the current directory or th
     "list": "content/editions.yaml",
     "editorial_line": "references/editorial-line.md",
     "diagrams": "content/diagrams/{slug}/{n}.{lang}.html",
-    "diagrams_guide": "docs/diagrams.md"
+    "diagrams_guide": "docs/diagrams.md",
+    "visual_guide": "docs/visuals.md"
   },
   "digests": {
     "dir": "content/digests",
@@ -42,6 +43,7 @@ commands check them. Both skills read it first, from the current directory or th
     "check": "make check",
     "build": "make build",
     "preview": "make preview",
+    "visual": "make visual SLUG={slug}",
     "social_dry": "make social-dry",
     "announce_dry": "make announce-dry",
     "digest_dry": "make digest-dry ID={id}",
@@ -67,6 +69,7 @@ skill.
 | `articles.list` | both | the file that lists what is published. Its header (comments at the top) documents the item kinds; the skills read it and follow the shape of the latest entries |
 | `articles.editorial_line` | `article` | optional: a project file that replaces the plugin's `references/editorial-line.md`. A value starting with `references/` means the plugin's own file |
 | `articles.diagrams`, `articles.diagrams_guide` | `article` | optional: where the static HTML of a diagram goes, and the project's document that says how to write it. Without them, a diagram stays a mermaid block or a table |
+| `articles.visual_guide` | `article` | optional: the project's document that says which picture every article needs, where its files go and how to draw one. Absent: no visual step |
 | `digests.dir`, `digests.file` | `digest` | where a digest file goes |
 | `digests.week_start` | `digest` | optional: the weekday a week digest is published on and its period starts from, in English (`monday` … `sunday`). Default `monday`: the ISO week, published the Monday after. `friday`: Friday to Thursday, published that Friday (`references/digest-format.md`) |
 | `digests.linkedin` | `digest` | optional: file name of the LinkedIn draft of a week digest, in `digests.dir`. Absent: no LinkedIn draft |
@@ -76,6 +79,7 @@ skill.
 | `videos.*` | `vertical-video` | read by the `vertical-video` plugin, not by this one |
 | `commands.check`, `commands.build` | both | the site's validation and build. Required for `article`; `check` is required for `digest` |
 | `commands.preview` | `article` | optional: serves the built site locally, so the owner can read the page |
+| `commands.visual` | `article` | optional, with `articles.visual_guide`: draws the visual of an article into local files. Without it, the guide says how |
 | `commands.social_dry`, `commands.announce_dry` | `article` | optional: print the social posts without sending them |
 | `commands.digest_dry` | `digest` | optional but recommended: validates a digest (URLs, lengths) and prints its posts without sending |
 | `commands.linkedin_dry_article`, `commands.linkedin_dry_digest` | both | optional: check a LinkedIn draft without posting |
@@ -84,7 +88,7 @@ skill.
 
 - **A missing required key**: the skill names the key and stops. It never guesses a path.
 - **An optional key absent**: its step is skipped, and the report says so in one line.
-- **Only dry runs.** The skills run the commands listed here and nothing else from the site. A
+- **Only local commands and dry runs.** The skills run the commands listed here and nothing else from the site. A
   command that deploys, publishes or sends is never put in this file: it stays with the owner.
 - **The list file belongs to the site.** The skills add one item in the shape the file already
   uses; they never reformat it.

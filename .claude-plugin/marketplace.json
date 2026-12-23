@@ -54,7 +54,7 @@
       "name": "publishing",
       "displayName": "Publishing",
       "description": "Write a bilingual popular-science article from a vault note, and a digest of links for a day or a week.",
-      "version": "0.3.1",
+      "version": "0.4.0",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"

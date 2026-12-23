@@ -1,5 +1,13 @@
 # Changelog — publishing
 
+## 0.4.0
+
+- `article`: new step 6, the visual of the article, only for a site that sets the new optional key
+  `articles.visual_guide`. A picture of a cited source is reused only with a written right to do so,
+  else the skill draws one (`skills/article/references/visual.md`). Its texts go through the
+  humanizers, and the report says where the picture comes from.
+- Site contract: new optional keys `articles.visual_guide` and `commands.visual`.
+
 ## 0.3.1
 
 - `references/config.md`: documents the `CONFLUENCE_PROFILE` setting of `obsidian-vault`.
