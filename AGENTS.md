@@ -38,6 +38,19 @@ matters, write it here, in the skill or its `references/`.
 (license, resolver reference, leak gate) are keys of `marketplace.config.json`; a check it lacks
 is proposed upstream. CI: `.github/workflows/validate.yml`.
 
+## Decided and built
+
+Decisions are recorded in `docs/adr/` (`NNNN-slug.md`, each with a `Tasks` checklist; an
+unticked task is not built). The ADRs are the reference; this table summarises them. Where it
+disagrees with an ADR, the ADR wins and this table needs fixing.
+
+| Topic | ADR | Built now? |
+| --- | --- | --- |
+| A `social` plugin for short texts (voice sheet, profile, hook, caption, reply) and a vendored plugin for third-party skills, under one rule: vendor, rewrite or reject | 0001 | No: proposed on 2026-12-21, not accepted (0/13); nothing is built |
+
+`.ai/` holds the working material of agents, versioned: see [`.ai/README.md`](.ai/README.md).
+The last memo of `.ai/handoff/` says where the last session stopped.
+
 ## Commands
 
 ```bash

@@ -2,5 +2,9 @@
   "MARKETPLACE_LICENSE": "MIT",
   "MARKETPLACE_RESOLVER_REFERENCE": "shared/scripts/ai_config.py",
   "MARKETPLACE_LEAK_PATTERNS": ".leak-patterns",
-  "MARKETPLACE_LEAK_RECORDS_ALLOWED": []
+  "MARKETPLACE_LEAK_RECORDS_ALLOWED": [
+    "docs/adr/",
+    ".ai/",
+    "AGENTS.md"
+  ]
 }
