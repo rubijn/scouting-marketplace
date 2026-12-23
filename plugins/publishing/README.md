@@ -6,7 +6,7 @@ checks; it never deploys and never posts.
 
 | Skill | Does |
 | --- | --- |
-| `/publishing:article [note]` | writes an article derived from one vault note, in every language of the site, following an editorial line (two-minute summary, levels 101/201/301, neutral body, sources checked), adds it to the site's list, runs the site's check and build. Optionally drafts the social hooks and a LinkedIn post |
+| `/publishing:article [note]` | writes an article derived from one vault note, in every language of the site, following an editorial line (two-minute summary, levels 101/201/301, neutral body, sources checked), adds it to the site's list, runs the site's check and build. Makes the article's visual when the site asks for one. Optionally drafts the social hooks and a LinkedIn post |
 | `/publishing:digest {YYYY-MM-DD or YYYY-Www}` | selects and ranks the period's links filed from the daily notes, writes the digest file in every site language, adds it to the list, runs the site's check and digest dry run. Optionally drafts the LinkedIn post of a week digest |
 
 The note is the source of the facts; the article is a new text. The vault is never modified.
@@ -45,7 +45,8 @@ check them. Full description: [`references/site-contract.md`](references/site-co
     "file": "{slug}.{lang}.md",
     "list": "content/editions.yaml",
     "diagrams": "content/diagrams/{slug}/{n}.{lang}.html",
-    "diagrams_guide": "docs/diagrams.md"
+    "diagrams_guide": "docs/diagrams.md",
+    "visual_guide": "docs/visuals.md"
   },
   "digests": { "dir": "content/digests", "file": "{id}.yaml", "linkedin": "{id}.linkedin.en.md" },
   "social": { "dir": "content/social/{slug}", "hooks": "list", "linkedin": "linkedin.en.md" },
@@ -53,6 +54,7 @@ check them. Full description: [`references/site-contract.md`](references/site-co
     "check": "make check",
     "build": "make build",
     "preview": "make preview",
+    "visual": "make visual SLUG={slug}",
     "social_dry": "make social-dry",
     "announce_dry": "make announce-dry",
     "digest_dry": "make digest-dry ID={id}",
@@ -90,7 +92,7 @@ Tools: `python3` (picking a note), `bash` (the vault resolver).
 
 ```
 skills/article/SKILL.md            the article workflow
-skills/article/references/         picking a note, diagrams
+skills/article/references/         picking a note, diagrams, the visual
 skills/article/scripts/pick-note.py  lists the notes that can be published
 skills/digest/SKILL.md             the digest workflow
 references/editorial-line.md       the default editorial line

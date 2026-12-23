@@ -35,6 +35,8 @@ Read first, every time:
   the conversation). If there is none, ask whether they have one; no answer means no box;
 - an important claim backed only by the company it concerns, with no independent check found
   (editorial line, rules 7 and 8): say so and ask how to frame it;
+- reusing a picture whose terms do not clearly allow it: draw one instead, or ask whether the owner
+  has a permission (step 6);
 - choosing a slug: it is the URL and cannot change after publication;
 - the site's check command announcing that files would be deleted;
 - any format that writes into the vault (step 4);
@@ -80,15 +82,19 @@ number (rule 6).
    every source the article relies on), optional `tags`, plus any key the list file's header
    requires. Body: no H1. End with "*Written with the help of Claude.*" / "*Article rédigé avec
    l'aide de Claude.*" when the article is about Claude or Anthropic.
-6. **Humanize every text you wrote, once**: English with `humanizer`, French with `humaniseur-fr`
-   (body, title, summary, diagram text; embedded mode, one pass per text, register "courant" for
-   the French). A language with no humanizer installed gets a careful reread; say so in the
-   report. The body stays neutral: ignore their advice to add opinions or first person outside the
-   "My take" box. They change no fact, link, name, number or code; if they do, keep the original
-   wording.
-7. **Add the item** to the list file, in the shape its header documents (usually under today's
+6. **Make the visual** (only when `articles.visual_guide` is set). Read that guide and
+   [references/visual.md](references/visual.md): choose the one idea worth a picture, reuse a cited
+   source's picture only with a written right to do so, else draw it, then look at the result, also at
+   phone size.
+7. **Humanize every text you wrote, once**: English with `humanizer`, French with `humaniseur-fr`
+   (body, title, summary, diagram text, and the visual's alternative text, caption and drawn words;
+   embedded mode, one pass per text, register "courant" for the French). A language with no
+   humanizer installed gets a careful reread; say so in the report. The body stays neutral: ignore
+   their advice to add opinions or first person outside the "My take" box. They change no fact,
+   link, name, number or code; if they do, keep the original wording.
+8. **Add the item** to the list file, in the shape its header documents (usually under today's
    date, newest first). The level, title, summary, sources and tags live in the article.
-8. **Build, check, reread.** `commands.check`, then `commands.build`. Then:
+9. **Build, check, reread.** `commands.check`, then `commands.build`. Then:
    - read what the build generated from the article (when the site generates a copy) against the
      publishing rule;
    - go through the editorial line's checks one by one (summary words, total words, no
@@ -98,22 +104,22 @@ number (rule 6).
      its source yourself.
    Fix the article (or the diagram file), never a generated file, and loop until both commands
    pass and the checks are clean.
-9. **Social** (only when `social.dir` is set), once the article is final. Follow
-   [references/social.md](../../references/social.md); this step writes, it never posts:
-   1. the hooks (`social`, `social_<lang>`, `social_tags`) where `social.hooks` says, then
-      `commands.social_dry` and `commands.announce_dry` when present: read every post;
-   2. the LinkedIn draft, only when `social.linkedin` is set and the article fits (level 201 or
-      301, for engineering teams and decision makers; ask if unsure), then
-      `commands.linkedin_dry_article` when present (it may fail only because the page is not
-      online yet).
-10. **Video** (optional). When `vertical-video:video-script` is installed and the site contract
+10. **Social** (only when `social.dir` is set), once the article is final. Follow
+    [references/social.md](../../references/social.md); this step writes, it never posts:
+    1. the hooks (`social`, `social_<lang>`, `social_tags`) where `social.hooks` says, then
+       `commands.social_dry` and `commands.announce_dry` when present: read every post;
+    2. the LinkedIn draft, only when `social.linkedin` is set and the article fits (level 201 or
+       301, for engineering teams and decision makers; ask if unsure), then
+       `commands.linkedin_dry_article` when present (it may fail only because the page is not
+       online yet).
+11. **Video** (optional). When `vertical-video:video-script` is installed and the site contract
     has `videos.dir`, offer it for this slug: it writes the narration and the video file from the
     final article. Otherwise skip in one line.
-11. **Give the owner a way to read it.** When `commands.preview` is set, run it, read the address
+12. **Give the owner a way to read it.** When `commands.preview` is set, run it, read the address
     the server prints, check that the article's page answers 200 in every language
     (`site.article_url` with that address), and leave the server running. If the preview cannot
     start, say so and give the error. Without `commands.preview`, give the built files' paths.
-12. **Stop and report**, using this template:
+13. **Stop and report**, using this template:
 
    ```markdown
    **Slug:** `<slug>` — <site.article_url> after deploy
@@ -128,6 +134,7 @@ number (rule 6).
    **Skipped:** <steps skipped and why: skill not installed, contract key absent>
    **Files touched:** <table: file · change>
    **Check and build:** <the summary lines of both commands>
+   **Visual:** drawn here | from <source>, allowed by <licence or permission, date> | not asked by the site
    **Social:** <hook lengths, dry runs read, LinkedIn draft or "not asked">
    **To publish:** the site's own deploy, run by the owner (not run here)
    ```
