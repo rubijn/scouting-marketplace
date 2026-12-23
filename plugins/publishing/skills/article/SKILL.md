@@ -83,9 +83,9 @@ number (rule 6).
    requires. Body: no H1. End with "*Written with the help of Claude.*" / "*Article rédigé avec
    l'aide de Claude.*" when the article is about Claude or Anthropic.
 6. **Make the visual** (only when `articles.visual_guide` is set). Read that guide and
-   [references/visual.md](references/visual.md): choose the one idea worth a picture, reuse a cited
-   source's picture only with a written right to do so, else draw it, then look at the result, also at
-   phone size.
+   [references/visual.md](references/visual.md): choose the one idea worth a picture; prefer a
+   real picture of the subject when the site has a written right to it (cited source, free library, the
+   owner's photo), else draw it; then look at the result, also at phone size.
 7. **Humanize every text you wrote, once**: English with `humanizer`, French with `humaniseur-fr`
    (body, title, summary, diagram text, and the visual's alternative text, caption and drawn words;
    embedded mode, one pass per text, register "courant" for the French). A language with no
@@ -134,7 +134,7 @@ number (rule 6).
    **Skipped:** <steps skipped and why: skill not installed, contract key absent>
    **Files touched:** <table: file · change>
    **Check and build:** <the summary lines of both commands>
-   **Visual:** drawn here | from <source>, allowed by <licence or permission, date> | not asked by the site
+   **Visual:** drawn here | the owner's photo | from <source>, allowed by <licence or permission, date> | not asked by the site
    **Social:** <hook lengths, dry runs read, LinkedIn draft or "not asked">
    **To publish:** the site's own deploy, run by the owner (not run here)
    ```

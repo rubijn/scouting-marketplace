@@ -7,23 +7,37 @@ guide wins.
 
 ## Choose what to show
 
-Ask what one picture would make a reader stop and understand: a figure that surprises, a
-comparison, a mechanism, a before and after. One idea only. A title set on a background, a logo or a
-decorative picture explains nothing.
+Ask what one picture would make a reader stop: the subject itself, a figure that surprises, a
+comparison, a mechanism, a before and after. One idea only. It shows the subject of the article or
+something the article talks about: a satellite for an article on satellites, never a generic robot for
+an article on AI. A title set on a background or a logo shows nothing.
 
 ## Choose where it comes from
 
-1. **A picture of a cited source**, when it shows the subject better than a drawing (a product, a
-   map, a chart) **and** its reuse is allowed in writing: an open licence, a press kit that covers this
-   use, or a permission the owner has. Read the source's terms of use and keep the trail: the page,
-   the sentence that allows it, the date.
-   - A credit or a link does not replace a permission.
-   - A screenshot of a site is a copy of its content: the same rule applies.
-   - Terms silent, unreadable or unclear: draw instead. Never write to the source yourself; when its
-     picture is worth asking for, tell the owner whom to ask.
-2. **A picture drawn for the article**, in every other case, the way the guide says.
+1. **A real picture of the subject**, when the site may use it:
+   - **by someone else**, from a cited source or a free library (Wikimedia Commons, NASA, Unsplash…),
+     when its reuse is allowed in writing: a licence, a press kit that covers this use, or a permission
+     the owner has. Read the terms of **that picture**, on its own page, not the library's in general.
+     Keep the trail: the page, the sentence that allows it, the date;
+   - **by the owner**, a photo they took. Never go looking for one on their machine: ask. Ask again
+     before showing a recognisable person, a badge, a screen or a workplace.
+2. **A picture drawn for the article**, the way the guide says, when a figure or a mechanism says more
+   than a photo, or when no real picture can be used.
 
-Never a generated picture that could pass for a photograph of something real.
+For a picture by someone else:
+
+- A credit or a link does not replace a permission.
+- A screenshot of a site is a copy of its content: the same rule applies, whoever took it.
+- Credit the author, name the licence and say what was changed ("Jane Doe, CC BY 4.0, cropped"), with a
+  link to the picture's page. A "no derivatives" licence forbids the crop; a "non-commercial" one needs
+  the owner's agreement.
+- Terms silent, unreadable or unclear: take another picture, or draw. Never write to the author yourself;
+  when the picture is worth asking for, tell the owner whom to ask.
+
+Remove a photo's metadata before it enters the repository: it may say where it was taken.
+
+When the picture shows an example and not the very thing, the caption says what it is. Never a generated
+picture that could pass for a photograph of something real.
 
 ## Draw it honestly
 
