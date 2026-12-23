@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Prises de voix</title>
+<style>
+:root{--bg:#0e0e0d;--card:#191917;--ink:#edede8;--mut:#b5b5ad;--line:#3a3a36;--acc:#ff8a5c;--warn:#f2c94c}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:24px 20px 60px}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:20px;margin:0}h2 b{color:var(--acc);margin-right:6px}p{color:var(--mut);margin:6px 0 10px}
+header{position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:2;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+section{background:var(--card);border-radius:14px;padding:16px 18px;margin:12px 0;border:2px solid transparent}
+section.redo{border-color:var(--warn)}section.now{border-color:var(--acc)}
+.takes{display:flex;flex-wrap:wrap;gap:12px}.take{display:block;padding:10px 12px;border-radius:10px;border:2px solid var(--line);cursor:pointer;width:292px}
+.take:has(input:checked){border-color:var(--acc)}.take small{display:block;color:var(--mut);margin-top:4px}.take em{font-style:normal;color:var(--warn)}
+.pref{color:var(--acc);font-weight:700;font-size:14px;margin-left:6px}audio{display:block;height:34px;margin-top:8px;width:264px}
+.row{display:flex;gap:14px;align-items:center;margin-top:12px}.row label{white-space:nowrap;color:var(--warn)}
+input[type=text]{flex:1;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+button{background:var(--card);color:inherit;border:1px solid var(--line);border-radius:10px;padding:11px 16px;font:600 16px system-ui;cursor:pointer}
+button.main{background:var(--acc);color:#0e0e0d;border-color:var(--acc)}#tot{color:var(--mut)}:focus-visible{outline:3px solid #9aa6ff;outline-offset:2px}
+</style></head><body>
+<h1 id="t"></h1>
+<p>Une carte par phrase, une case par prise. ★ : la prise proposée, déjà cochée. Contour jaune : phrase à refaire. Le volume est égalisé pour l'écoute.</p>
+<header><button class="main" id="play">▶ Écouter mes choix à la suite</button><button id="copy">Copier mes choix</button><span id="tot"></span></header>
+<main id="m"></main>
+<script>
+const D=/*DATA*/null, $=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e}, KEY="takes:"+D.slug+":"+D.lignes.map(l=>l.prises.map(p=>p.id+p.de).join()).join("|");
+const fr=x=>String(x).replace(".",","), pause=l=>/[?]\s*[»”]?$/.test(l.texte)?1:.6;
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const st=l=>S[l.n]??={c:l.choix,r:l.refaire,t:l.remarque||""}, keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}total()};
+document.title=D.titre+" : les prises";document.getElementById("t").textContent=D.titre+" : les prises";
+for(const l of D.lignes){
+  const s=st(l), sec=$("section",{id:"l"+l.n}), box=$("div",{className:"takes"});
+  sec.classList.toggle("redo",s.r);
+  for(const p of l.prises){
+    const r=$("input",{type:"radio",name:"l"+l.n,value:p.id,checked:s.c===p.id,onchange(){s.c=p.id;keep()}});
+    const au=$("audio",{controls:true,preload:"metadata",src:p.wav});au.dataset.id=p.id;
+    au.addEventListener("play",()=>{document.querySelectorAll("audio").forEach(o=>o!==au&&o.pause());if(!auto)stop()});
+    const n=$("small",{},fr(p.duree)+" s"+(p.pauses.length?" · pause de "+p.pauses.map(fr).join(" et ")+" s":""));
+    if(p.sature)n.append(" · ",$("em",{},"son saturé"));
+    const t=$("label",{className:"take"},r," "+p.id);if(p.id===l.choix)t.append($("span",{className:"pref"},"★ proposée"));t.append(n);
+    if(p.ecarts.length)t.append($("small",{},"entendu : ",$("em",{},p.ecarts.join(" ; "))));
+    t.append(au);box.append(t)}
+  const re=$("input",{type:"checkbox",checked:s.r,onchange(){s.r=re.checked;sec.classList.toggle("redo",s.r);keep()}});
+  const no=$("input",{type:"text",value:s.t,placeholder:"Remarque",ariaLabel:"Remarque sur la phrase "+l.n,oninput(){s.t=no.value;keep()}});
+  sec.append($("h2",{},$("b",{},String(l.n)),l.texte),$("p",{},l.prises.length?l.pourquoi||"":"Aucune prise trouvée pour cette phrase."),box,$("div",{className:"row"},$("label",{},re," à refaire"),no));
+  document.getElementById("m").append(sec)}
+function total(){let v=0,r=0;for(const l of D.lignes){const s=st(l),p=l.prises.find(p=>p.id===s.c);if(p)v+=p.duree+pause(l);r+=s.r?1:0}
+  document.getElementById("tot").textContent=`${Math.round(v)} s environ, respirations comprises · ${r} phrase${r>1?"s":""} à refaire`}
+let auto=false,timer=0,cur=null;const B=document.getElementById("play");
+function stop(){auto=false;clearTimeout(timer);cur?.pause();cur=null;B.textContent="▶ Écouter mes choix à la suite";document.querySelectorAll(".now").forEach(e=>e.classList.remove("now"))}
+function run(i){document.querySelectorAll(".now").forEach(e=>e.classList.remove("now"));const l=D.lignes[i];if(!l)return stop();
+  const sec=document.getElementById("l"+l.n),a=[...sec.querySelectorAll("audio")].find(a=>a.dataset.id===st(l).c);if(!a)return run(i+1);
+  sec.classList.add("now");sec.scrollIntoView({block:"center",behavior:"smooth"});cur=a;a.currentTime=0;a.onended=()=>{a.onended=null;if(auto)timer=setTimeout(()=>run(i+1),pause(l)*1000)};a.play().catch(stop)}
+B.onclick=()=>{if(auto)return stop();auto=true;B.textContent="■ Arrêter";run(0)};
+document.getElementById("copy").onclick=async e=>{
+  const t=D.lignes.map(l=>{const s=st(l);return [l.n+": "+(s.c||"aucune"),s.r?"à refaire":"",s.t.replace(/[·|\n]/g,",").trim()].filter(Boolean).join(" · ")}).join("\n");
+  try{await navigator.clipboard.writeText(t)}catch{const a=$("textarea",{value:t});document.body.append(a);a.select();document.execCommand("copy");a.remove()}
+  e.target.textContent="Copié : colle-les dans la conversation";setTimeout(()=>e.target.textContent="Copier mes choix",3000)};
+total();
+</script></body></html>

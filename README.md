@@ -17,7 +17,7 @@ Confluence space ──► obsidian-vault ──► a synced vault
 | --- | --- | --- |
 | [`scouting`](plugins/scouting) | `raindrop-daily`, `daily-scouting`, `skill-note`, `software-note` | pull the day's bookmarks into a daily note, then file every link as a proper note: a tool, an agent skill, a repo, a video, an article, a TODO |
 | [`publishing`](plugins/publishing) | `article`, `digest` | write a neutral popular-science article in two languages from one note, or a digest of the best links of a day or a week |
-| [`vertical-video`](plugins/vertical-video) | `video-script`, `storyboard`, `prompteur`, `video-review` | turn an article into a short vertical video you voice yourself: script, reading-time storyboard, teleprompter, critical review of the render |
+| [`vertical-video`](plugins/vertical-video) | `video-script`, `storyboard`, `prompteur`, `voice-takes`, `video-review` | turn an article into a short vertical video you voice yourself: script, reading-time storyboard, teleprompter, a page to choose the best take of each sentence, critical review of the render |
 | [`humanizer`](plugins/humanizer) | `humanize` | remove the signs of AI writing from a text in its own language: shared rules plus one profile per language (English, French), extensible to others |
 | [`obsidian-vault`](plugins/obsidian-vault) | `confluence-notes` (agent `confluence-to-obsidian`) | import a Confluence space into an Obsidian vault and keep it in sync |
 

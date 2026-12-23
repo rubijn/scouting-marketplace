@@ -1,5 +1,13 @@
 # Changelog — vertical-video
 
+## 0.2.0
+
+- New skill `voice-takes`: every attempt at every sentence cut out of the raw recordings, compared on an offline
+  page (one player per take, the proposed take and why, what differs from the script, « à refaire », remarks, the
+  chosen takes played in a row), the choices pasted back, then `voix.choix.wav` for the voice preparation. Every
+  voice montage now goes through this page (`production.md`, step 7).
+- `takes.py cues`: finds a restart cue left inside a prepared voice, in short windows.
+
 ## 0.1.3
 
 - New reference `hooks.md`: what holds viewers on a subject (most seen against least seen), the first frame

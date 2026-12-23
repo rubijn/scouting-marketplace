@@ -82,7 +82,7 @@ episode's `gen.py` builds the silent montage from it: no voice, no SRT, a visibl
 name that ends in `.brouillon.mp4` (never `.<lang>.mp4`, so no publishing step and no `master` accepts it).
 Render it only once the storyboard is validated; the author watches it once if they wish.
 
-**Fit the voice, after recording.** The voice preparation (`references/episode-folder.md` § What you bring)
+**Fit the voice, after recording.** First the takes are chosen (skill `voice-takes`, always). Then the voice preparation (`references/episode-folder.md` § What you bring)
 cuts the recording and aligns every word: `voix.<lang>.wav`, `timing.json`. Then
 `python3 -I "$S/scripts/fit_voice.py" D [--voice voix.<lang>.wav]` (default `voix.fr.wav`) lays the
 recording on the validated storyboard: each screen keeps the recorded pace and gaps of its sentences,
