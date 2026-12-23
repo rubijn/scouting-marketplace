@@ -1,5 +1,11 @@
 # Changelog — publishing
 
+## 0.4.1
+
+- `article`, step 6: a real picture of the subject now comes first, from a cited source, a free library
+  or the owner, when the site has a written right to it; a drawing otherwise. The credit names the
+  licence and the changes, and a photo's metadata are removed.
+
 ## 0.4.0
 
 - `article`: new step 6, the visual of the article, only for a site that sets the new optional key
