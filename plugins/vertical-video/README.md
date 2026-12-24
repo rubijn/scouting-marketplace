@@ -11,9 +11,10 @@ sentence that names it.
 
 | Skill | Does |
 | --- | --- |
-| `/vertical-video:video-script` | from an article, a note or a topic: `narration.md` and `video.<lang>.md` (timed table, hooks, caption, checklist), a fresh review with a fixed grid; after the render, the SRT |
+| `/vertical-video:video-script` | from an article, a note or a topic: `narration.md` and `video.<lang>.md` (timed table, hooks, caption, checklist), openings compared and, on request, read by a blind simulated panel ([`references/hooks.md`](references/hooks.md)), a fresh review with a fixed grid; after the render, the SRT |
 | `/vertical-video:storyboard` | one still per screen, mandatory elements, reading floors, an offline page to review and time them, validation, `check` of a built composition, `master.json` |
 | `/vertical-video:prompteur` | the teleprompter page to record the voice; the silent-draft timing; laying the recorded voice on the validated storyboard |
+| `/vertical-video:voice-takes` | after the recording: an offline page to hear and choose the best take of every sentence, then the raw montage of the chosen takes |
 | `/vertical-video:video-review` | measures (ffmpeg), local OCR and layout checks, then a report of timestamped findings with the fix to make |
 
 The page, the terminal output of the storyboard, the teleprompter and the review report are in French, and
@@ -31,7 +32,8 @@ claude plugin install vertical-video@scouting
 ## Workflow
 
 ```
-video-script  →  storyboard (validation 1)  →  prompteur: record  →  your voice preparation
+video-script  →  storyboard (validation 1)  →  prompteur: record  →  voice-takes: choose the takes
+   →  your voice preparation
    →  prompteur: fit the voice  →  render with HyperFrames  →  video-script: SRT
    →  video-review (validation 2)  →  storyboard master  →  you publish (validation 3)
 ```
@@ -83,7 +85,7 @@ Without the file, give the episode folder explicitly. Environment, optional:
 | `earshot` (optional) | [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) | see upstream | `video-review` (sound) |
 | ffmpeg, ffprobe | ffmpeg.org | LGPL/GPL | all |
 | uv, Python 3.10+, Pillow | astral.sh / PyPI | Apache-2.0/MIT, MIT-CMU | `video-review` |
-| faster-whisper (in your voice preparation) | [SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper) | MIT | voice alignment |
+| faster-whisper (`voice-takes`, and in your voice preparation), numpy | [SYSTRAN/faster-whisper](https://github.com/SYSTRAN/faster-whisper) | MIT, BSD-3-Clause | takes, voice alignment |
 | Node.js 22+ | nodejs.org | MIT | HyperFrames |
 | `swiftc` + Apple Vision (Xcode Command Line Tools) | Apple | — | `video-review` OCR, **macOS only** |
 

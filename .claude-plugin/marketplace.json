@@ -73,8 +73,8 @@
     {
       "name": "vertical-video",
       "displayName": "Vertical video",
-      "description": "Script, storyboard, teleprompter and critical review of a short vertical explainer video.",
-      "version": "0.1.2",
+      "description": "Script, storyboard, teleprompter, choice of the voice takes and critical review of a short vertical explainer video.",
+      "version": "0.2.0",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"

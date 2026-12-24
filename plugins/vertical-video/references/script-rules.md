@@ -6,8 +6,15 @@ method (hook, silent-first, kept promise, loop) is the craft; these rules win wh
 
 ## Format
 
-- **9:16, 1080 × 1920.** A video made from an article: **30 to 60 s**, about **75 to 150 spoken words**.
-  A teaching series may run longer, up to 120 s: the time it takes to understand the idea, no more.
+- **9:16, 1080 × 1920.** Target **65 to 70 s, never under 60 s** in the final file: the
+  platforms' reward programmes ask for more than one minute. An author who does not want them may choose
+  another length and says so in the header. A teaching series may run up to 120 s: the time it takes to
+  understand the idea, no more. Reach the length with one more thing to see or to understand, never by
+  stretching the sentences or the silences.
+- **Measure the length, do not count words.** Words per second vary too much with the length of the words:
+  one script of 163 short words was planned at 68 s from the author's usual pace and came out at 58 s. Run
+  `draft_timing.py` (skill `prompteur`), and again on the storyboard: that figure is the length. 160 to 190
+  words is only where to start for 65 to 70 s in French.
 - The author's own voice, read one sentence per breath. On screen: text, word-by-word captions, visuals
   taken from the source (title, diagram, screenshot of a page it cites). Face to camera optional.
 - **Safe zones**: nothing important in the top ~250 px, the bottom ~400 px or the right ~150 px (app
@@ -17,10 +24,10 @@ method (hook, silent-first, kept promise, loop) is the craft; these rules win wh
 
 | Time | Beat | Said | Shown |
 | --- | --- | --- | --- |
-| 0–3 s | **Hook** | the most surprising fact of the source in one sentence, no greeting | the same in big text |
+| 0–3 s | **Hook** (`hooks.md`) | the most surprising fact of the source in one sentence, no greeting | the fact itself, visible at frame one; a text that says where to look, in other words than the voice |
 | 3–20 s | **Central idea** | what happened, who says so, how far it is verified | a visual of the source, its name |
-| 20–45 s | **Example** | the simple example of the article, announced as an illustration if made up | diagram or on-screen text |
-| 45–60 s | **Pointer** | one sentence of limit ("what we do not know yet"), then where the full article is | URL on screen, "link in bio" |
+| 20–55 s | **Example** | the simple example of the article, announced as an illustration if made up; one visual surprise on the way | diagram, footage or on-screen text |
+| 55–70 s | **Pointer** | one sentence of limit ("what we do not know yet"), then where the full article is | URL on screen, "link in bio" |
 
 A teaching series adds: a **hook of 6 words at most, under 2 s**, said, written and shown at once on the
 first frame (no greeting, no logo, no "episode 3": the number is in the channel layer); from the second
@@ -55,7 +62,7 @@ the question.
   teleprompter shows and what the recording is aligned on.
 - `video.<lang>.md`: header (slug, source, target length, word count, **new notions**, "left out on
   purpose"), the timed table **time | said | on screen | visual** (headline only on the first screen of
-  each board), 3 to 5 hook variants, the caption and hashtags, the publishing checklist. The spoken text
+  each board), the hooks tried and why one was kept (`hooks.md`), the caption and hashtags, the publishing checklist. The spoken text
   lives only in `narration.md`.
 
 ## Caption and hashtags
@@ -88,6 +95,7 @@ of meaning (never an article alone at the end of a line), written from the real 
 | R10 | **Every comparison in numbers** | Each word of quantity or comparison said aloud (close, limited, more, less, a lot, expensive, long) has, on the same board, **at least two comparable numbers**, sourced as in R1. |
 | R11 | **One question per board** | Each board, hook and end aside, holds **at least one question to the viewer** that the next screen answers. The closing question comes on top. |
 | R12 | **The previous question, shown** | From the second episode of a series, the screen of the answering sentence shows the previous episode's question in a labelled panel (« ÉPISODE N : »), at least 32 px, mandatory from the cut (see Structure). |
+| R13 | **The opening** | Frame one, seen at 270 px wide, shows the thing the hook names; voice and on-screen text use different words; the subject's label does not come first; the second line does not close the subject; the length measured by `draft_timing.py` is in the target. |
 
 The reviewer returns a table **criterion | remark | proposed fix**; Claude fixes and shows remarks and
 fixes to the author with the script.
@@ -96,6 +104,7 @@ fixes to the author with the script.
 
 - [ ] every fact of the script found in the source; no `[to verify]` left; unverified claims said as such;
 - [ ] the hook promises no more than the source;
+- [ ] the final file lasts at least 60 s (or the length the author chose);
 - [ ] the final video watched **without sound**: still understandable;
 - [ ] subtitles: proper nouns and numbers exact, nothing in the unsafe zones;
 - [ ] caption and hashtags;

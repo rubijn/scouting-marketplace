@@ -35,13 +35,14 @@ D/
 ├── video/board.json       written by gen.py on every run: screens, elements, captions
 ├── storyboard.json/.html  reading times, validation (skill storyboard)
 ├── planches/*.jpg         one still per screen (540 px wide)
+├── takes.json             takes of every sentence, the chosen one and why (skill voice-takes)
 ├── timing.draft.json      estimated voice laid on the storyboard (silent montage)
 ├── timing.json            the prepared recording: every word aligned on narration.md
 ├── timing.final.json      the recording laid on the validated storyboard
 ├── video.<lang>.srt       subtitles (srt_from_timings.py)
 ├── review.md              critical review and the author's decisions (skill video-review)
 ├── master.json            hashes of the published master (storyboard.py master)
-└── not versioned: raw recordings, voix.<lang>.wav, voix.final.wav, *.mp4, video/.hyperframes/, .check/
+└── not versioned: raw recordings, voix.choix.wav, voix.<lang>.wav, voix.final.wav, *.mp4, video/.hyperframes/, .check/
 ```
 
 Add `*.wav`, `*.m4a`, `*.mp3`, `*.mp4`, `*.mov`, `.check/` and `video/.hyperframes/` to the project's
@@ -70,9 +71,9 @@ A series can share its code in `videos.series` (for example `serie.py`).
   final render when `storyboard.py check` fails.
 
 **Voice preparation** (`prep_voice.py` or the equivalent in the series code) turns the raw recording
-into `voix.<lang>.wav` and `timing.json`:
+(`voix.choix.wav`, the takes chosen with `voice-takes`) into `voix.<lang>.wav` and `timing.json`:
 
-- retakes cut (`--cut A-B` keeps the last take), loudness normalised to −14 LUFS;
+- retakes still in the file cut (`--cut A-B`), loudness normalised to −14 LUFS;
 - a **local** word-level transcription (for example faster-whisper `large-v3-turbo`, proper nouns in
   the initial prompt): the voice never leaves the machine;
 - every word aligned on the text of `narration.md`, written as

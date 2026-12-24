@@ -13,7 +13,7 @@ each directory under `plugins/` is one plugin, installable on its own:
 | `obsidian-vault` | imports a Confluence space into an Obsidian vault and keeps it in sync (`confluence-notes`, agent `confluence-to-obsidian`, CLI `confluence-sync`) |
 | `scouting` | turns the links of a daily note into filed vault notes (`raindrop-daily`, `daily-scouting`, `skill-note`, `software-note`) |
 | `publishing` | writes a bilingual popular-science article from a vault note, and a digest of links (`article`, `digest`) |
-| `vertical-video` | scripts, storyboards, teleprompts and reviews a short vertical video (`video-script`, `storyboard`, `prompteur`, `video-review`) |
+| `vertical-video` | scripts, storyboards, teleprompts and reviews a short vertical video, and compares the takes of its voice (`video-script`, `storyboard`, `prompteur`, `voice-takes`, `video-review`) |
 | `humanizer` | removes the signs of AI writing from a text in any language, one profile per language (`humanize`) |
 
 The chain: links collected during the day → `scouting` files them as notes → `publishing`
