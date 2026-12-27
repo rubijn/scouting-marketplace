@@ -9,7 +9,8 @@ further. The rest of the script keeps the promise the opening makes.
 Look at 5 to 10 public accounts that treat the same subject in the same language, and in each compare the
 **5 most seen with the 5 least seen** of the same period. Only what is in the first group **and not in the
 second** teaches something: a famous name, a question or a number is often in both. Note the first picture,
-the first sentence, the length, and what the viewer gets. Date the notes: they expire.
+the first sentence, the length, and what the viewer gets. Date the notes: they expire. The `video-benchmark`
+skill does this comparison with public counters, blind readers and a test, when the question deserves it.
 
 Ask the author what the video is for (new viewers, visits, sales, monetisation) and what they refuse
 (clickbait, a fully generated video…). A hook that breaks a refusal is not proposed.

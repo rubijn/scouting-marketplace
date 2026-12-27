@@ -12,6 +12,7 @@ so a second run finds nothing left to do.
 | Skill | Does |
 | --- | --- |
 | `/scouting:raindrop-daily` | pulls new bookmarks of a Raindrop collection into the daily notes |
+| `/scouting:search-links` | runs your queries on TikTok, YouTube and Instagram in your own Chrome and writes a sorted list of links per engine |
 | `/scouting:daily-scouting` | processes the links of a daily note, dispatching to the two skills below |
 | `/scouting:software-note` | writes the note of a third-party tool (app, CLI, SaaS) |
 | `/scouting:skill-note` | writes the note of an agent skill, skill pack, plugin, marketplace or MCP server |
@@ -69,6 +70,7 @@ Restart Claude Code after installing or updating.
 
 ```text
 /scouting:raindrop-daily              # optional: Raindrop → today's daily notes
+/scouting:search-links cast iron pans, on TikTok and YouTube   # optional: queries → sorted lists of links
 /scouting:daily-scouting              # today's daily note
 /scouting:daily-scouting 2026-11-05   # another day
 /scouting:software-note DBeaver dbeaver.io
@@ -78,6 +80,12 @@ Restart Claude Code after installing or updating.
 `daily-scouting` writes without asking when the intent is obvious, and asks only when it cannot
 tell what you want from a link. It never installs or runs what it files: a `TODO: install and
 test` becomes a todo note.
+
+`search-links` drives your own Chrome through the Claude in Chrome extension, on the accounts
+signed in there: your searches show in their history, and the platforms' terms restrict automated
+collection. It reads results pages at a person's pace, stops at the first captcha, and never
+likes, follows, comments, watches or downloads. The lists are files in a run folder you choose;
+Claude reads the captions and account names in them to sort the links.
 
 ## Dependencies
 
@@ -90,6 +98,7 @@ test` becomes a todo note.
 | `gh` (optional), `curl`, `jq` | GitHub CLI, system | MIT, curl, MIT | repository probes (the GitHub API is used unauthenticated) |
 | Chrome, Chromium or Edge | — | — | checking drawn SVG diagrams; viewing TikTok frames when a directive needs them |
 | `d2` (optional) | [terrastruct/d2](https://github.com/terrastruct/d2) | MPL-2.0 | drawing diagrams |
+| Claude in Chrome (optional) | the Claude browser extension | service terms | `search-links` |
 | Raindrop.io API (optional) | [developer.raindrop.io](https://developer.raindrop.io) | service terms | `raindrop-daily` |
 
 Each missing tool degrades the run (no media, no frames) rather than failing it; the report says

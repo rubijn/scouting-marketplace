@@ -1,5 +1,13 @@
 # Changelog — vertical-video
 
+## 0.3.0
+
+- New skill `video-benchmark`: lists the videos of public accounts with their counters, samples the most and
+  least seen of each account under blind codes, cuts a strip of the first three seconds of each, has two fresh
+  subagents note yes-or-no traits without any counter, then tests each trait inside each account (difference of
+  rank, reshuffling test, readers' agreement) and against YouTube's "most replayed" graph where it exists. It
+  reports what holds, what is not shown and the limits. `hooks.md` § 1 points to it.
+
 ## 0.2.0
 
 - New skill `voice-takes`: every attempt at every sentence cut out of the raw recordings, compared on an offline
