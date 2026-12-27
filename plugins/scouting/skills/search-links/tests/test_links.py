@@ -123,6 +123,21 @@ class Run(unittest.TestCase):
         self.assertEqual((self.run / "links-instagram.txt").read_text(encoding="utf-8"), "")
         self.assertEqual(len((self.run / "links.tsv").read_text(encoding="utf-8").splitlines()), 7)
 
+    def test_a_pipe_in_an_account_name_keeps_the_columns(self):
+        piped = [{"id": "pipePIPE123", "q": ["pan review"], "kind": "video", "text": "Pans | ranked", "author": "Pans | Daily", "counts": "900 views"},
+                 {"id": "pipePIPE456", "q": ["pan review"], "kind": "video", "text": "More pans", "author": "Pans | Daily", "counts": "800 views"}]
+        (self.run / "raw-youtube.json").write_text(json.dumps(piped), encoding="utf-8")
+        self.normalize()
+        self.assertIn("| @Pans / Daily |", self.call(links.cmd_batch, size=80))
+        n = [r["n"] for r in json.loads((self.run / "links.json").read_text(encoding="utf-8")) if r["engine"] == "youtube"]
+        (self.run / "verdicts.tsv").write_text("".join(f"{x}\tkeep\t\n" for x in n), encoding="utf-8")
+        self.call(links.cmd_report, keep="keep")
+        for page, columns in (("links-youtube.md", 8), ("accounts-youtube.md", 5)):
+            lines = [x for x in (self.run / page).read_text(encoding="utf-8").splitlines() if "Pans / Daily" in x]
+            self.assertTrue(lines, page)
+            self.assertEqual({x.count("|") for x in lines}, {columns + 1}, page)
+        self.assertIn("Pans | Daily", (self.run / "links.tsv").read_text(encoding="utf-8"))
+
     def test_daily_prints_bare_links_never_a_caption(self):
         self.normalize()
         n = {r["id"]: r["n"] for r in json.loads((self.run / "links.json").read_text(encoding="utf-8"))}
