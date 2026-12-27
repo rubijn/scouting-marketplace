@@ -1,5 +1,15 @@
 # Changelog — scouting
 
+## 0.5.0
+
+- New skill `search-links`: runs a list of queries on TikTok, YouTube and Instagram in the
+  user's own Chrome, reads what each results page shows (link, account, views, likes, length,
+  date, caption), then sorts the links against what the user is looking for. It writes, per
+  engine, every link by label, the kept links one per line and the accounts behind them. A
+  local receiver writes what the page collected to disk without passing it through the model.
+  Read-only and slow on purpose; it stops at the first captcha. `links.py daily` prints the kept
+  links as bare bullets for the `# Scouting` section of a daily note.
+
 ## 0.4.0
 
 - `daily-scouting`: every note of a run, dispatched ones included, now carries two sections
