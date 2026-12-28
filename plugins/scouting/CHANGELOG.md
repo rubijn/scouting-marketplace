@@ -1,5 +1,11 @@
 # Changelog — scouting
 
+## 0.6.0
+
+- Secrets: when an `accounts` command is installed and knows the connection `<service>/<profile>`, it is asked
+  before the file `~/.config/ai/<service>/<profile>.json` is read; the environment still wins. Nothing changes
+  without that command. `AI_ACCOUNTS=off` turns it off (`references/config.md`, `ai_config.py` 1.1.0).
+
 ## 0.5.1
 
 - `search-links`: an account name that holds a `|` no longer shifts the columns of

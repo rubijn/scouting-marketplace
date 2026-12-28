@@ -113,6 +113,10 @@ The rules a change must keep:
   own editor. A secret-shaped key in a `config.json` is an error; `tools/validate.py` fails a
   shipped one. No component asks for a secret in chat, prints one, or reads such a file with
   `cat`, `source` or `Read`.
+- **`accounts` first, the file otherwise.** `ai_config.secrets()` looks in the environment, then asks the
+  `accounts` command when one is installed (`accounts get <service>/<profile> --json`), then reads the file.
+  No component reads a keychain or a secret file by itself. The command is optional and never named as a
+  requirement: a user without it fills the file.
 - **One resolver**: `shared/scripts/ai_config.py` (stdlib only; `load`, `secrets`, CLI `show`,
   `set`, `init`, `check`, `path`), copied by `tools/sync-shared.py` into every plugin that reads
   configuration; its tests are `tools/tests/test_ai_config.py`. Bash reads one key with
