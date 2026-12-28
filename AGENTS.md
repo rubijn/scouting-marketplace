@@ -75,7 +75,11 @@ claude plugin install <plugin>@scouting
 
 - **Skills only, no `commands/`.** A skill uses `allowed-tools`; an agent uses `tools`.
   An agent reaches the slash menu through a launcher skill (`context: fork`,
-  `agent: <plugin>:<agent>`, `disable-model-invocation: true`, no `allowed-tools`).
+  `agent: <plugin>:<agent>`, no `allowed-tools`).
+- **An agent can start every skill.** No `SKILL.md` carries `disable-model-invocation: true`
+  (`tools/tests/test_agent_invocable.py` fails otherwise). A skill that writes, spends or deletes is
+  protected by its own steps: it shows what it will do and waits for the user's yes, and its
+  `description` says when it applies.
 - **A skill's `description` is its trigger contract**: when it applies, not what it is. No
   `<` or `>` in it (write `{topic}`). The folder name, frontmatter `name` and
   `/<plugin>:<skill>` must match.
