@@ -1,5 +1,9 @@
 # Changelog — scouting
 
+## 0.6.2
+
+- `config.md` lists the keys of the new `mail` plugin (`MAIL_ACCOUNT`, Gmail). Nothing else changes.
+
 ## 0.6.1
 
 - `config.md` lists the keys of the new `channel` plugin (Zernio, Meta, YouTube). Nothing else changes.

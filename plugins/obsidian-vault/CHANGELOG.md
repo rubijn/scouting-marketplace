@@ -1,5 +1,9 @@
 # Changelog — obsidian-vault
 
+## 0.5.2
+
+- `config.md` lists the keys of the new `mail` plugin (`MAIL_ACCOUNT`, Gmail). Nothing else changes.
+
 ## 0.5.1
 
 - `config.md` lists the keys of the new `channel` plugin (Zernio, Meta, YouTube). Nothing else changes.

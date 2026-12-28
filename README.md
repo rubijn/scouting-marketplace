@@ -19,6 +19,7 @@ Confluence space ──► obsidian-vault ──► a synced vault
 | [`publishing`](plugins/publishing) | `article`, `digest` | write a neutral popular-science article in two languages from one note, or a digest of the best links of a day or a week |
 | [`vertical-video`](plugins/vertical-video) | `video-benchmark`, `video-script`, `storyboard`, `prompteur`, `voice-takes`, `video-review`, `video-notes` | turn an article into a short vertical video you voice yourself: script, reading-time storyboard, teleprompter, a page to choose the best take of each sentence, critical review of the render, a page to write your own remarks frame by frame |
 | [`channel`](plugins/channel) | `publish`, `stats` | publish the videos of a channel on TikTok, Instagram and YouTube, once each and only after your yes, then follow them: one dated record of their audience figures, compared with the one before |
+| [`mail`](plugins/mail) | `mail` | read, search and draft in a Gmail mailbox from any project; it never sends |
 | [`humanizer`](plugins/humanizer) | `humanize` | remove the signs of AI writing from a text in its own language: shared rules plus one profile per language (English, French), extensible to others |
 | [`obsidian-vault`](plugins/obsidian-vault) | `confluence-notes` (agent `confluence-to-obsidian`) | import a Confluence space into an Obsidian vault and keep it in sync |
 
@@ -33,6 +34,7 @@ claude plugin install scouting@scouting
 claude plugin install publishing@scouting
 claude plugin install vertical-video@scouting
 claude plugin install channel@scouting
+claude plugin install mail@scouting
 claude plugin install humanizer@scouting
 claude plugin install obsidian-vault@scouting
 ```

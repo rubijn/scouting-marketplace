@@ -45,6 +45,7 @@ commands check them. Both skills read it first, from the current directory or th
     "published": "content/published.json",
     "stats": "content/stats"
   },
+  "mail": { "account": "gmail/my-channel", "name": "My Channel" },
   "commands": {
     "check": "make check",
     "build": "make build",
@@ -84,6 +85,7 @@ skill.
 | `social.linkedin` | `article` | optional: file name of the article's LinkedIn draft in `social.dir`. Absent: no LinkedIn draft |
 | `videos.*` | `vertical-video` | read by the `vertical-video` plugin, not by this one |
 | `channel.*` | `channel` | read by the `channel` plugin, not by this one: the accounts of the channel, the list of its published videos and the folder of its statistics. Every key is in that plugin's `references/channel-settings.md` |
+| `mail.*` | `mail` | read by the `mail` plugin, not by this one: the mailbox of the project and the name shown on its drafts. Both keys are in that plugin's `README.md` |
 | `commands.check`, `commands.build` | both | the site's validation and build. Required for `article`; `check` is required for `digest` |
 | `commands.preview` | `article` | optional: serves the built site locally, so the owner can read the page |
 | `commands.visual` | `article` | optional, with `articles.visual_guide`: draws the visual of an article into local files. Without it, the guide says how |

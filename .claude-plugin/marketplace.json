@@ -15,7 +15,7 @@
       "name": "obsidian-vault",
       "displayName": "Obsidian vault",
       "description": "Import a Confluence space into an Obsidian vault and keep it in sync.",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"
@@ -34,7 +34,7 @@
       "name": "scouting",
       "displayName": "Scouting",
       "description": "Turn the links of a daily note into filed vault notes: tools, agent skills, repos, videos, articles.",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"
@@ -54,7 +54,7 @@
       "name": "publishing",
       "displayName": "Publishing",
       "description": "Write a bilingual popular-science article from a vault note, and a digest of links for a day or a week.",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"
@@ -94,7 +94,7 @@
       "name": "channel",
       "displayName": "Channel",
       "description": "Tools of a channel of short videos, set up by one settings file: publish a video once on TikTok, Instagram and YouTube, after a dry run and an explicit yes, and read its audience figures.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"
@@ -111,6 +111,26 @@
         "statistics"
       ],
       "source": "./plugins/channel"
+    },
+    {
+      "name": "mail",
+      "displayName": "Mail",
+      "description": "Read, search and draft in a Gmail mailbox from any project, with an app password. It never sends.",
+      "version": "0.1.0",
+      "author": {
+        "name": "rubijn",
+        "url": "https://github.com/rubijn"
+      },
+      "homepage": "https://github.com/rubijn/scouting-marketplace/tree/main/plugins/mail",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "mail",
+        "gmail",
+        "imap",
+        "draft"
+      ],
+      "source": "./plugins/mail"
     },
     {
       "name": "humanizer",

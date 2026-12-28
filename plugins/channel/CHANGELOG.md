@@ -1,5 +1,9 @@
 # Changelog — channel
 
+## 0.2.1
+
+- `config.md` lists the keys of the new `mail` plugin (`MAIL_ACCOUNT`, Gmail). Nothing else changes.
+
 ## 0.2.0
 
 - New skill `publish`: one video on TikTok (Zernio, API v2), Instagram (Meta's API) and YouTube (its API), now or
