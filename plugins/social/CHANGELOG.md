@@ -1,5 +1,11 @@
 # Changelog — social
 
+## 0.1.1
+
+- `reply`: someone in distress comes before everything else, with what the owner can do.
+- `voice`: three or four texts give a medium confidence at most.
+- `hook`: what to do when only the subject exists.
+
 ## 0.1.0
 
 - New plugin: the short texts around a publication. Skills `voice`, `profile`, `hook`, `caption`, `reply` and `panel`.

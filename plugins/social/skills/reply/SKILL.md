@@ -30,8 +30,8 @@ from a caption.
    | "is it AI?" | say the truth, simply |
    | mockery with nothing behind | nothing. Often the best answer |
    | an insult, spam, a scam link | no answer: hide or report |
-   | a child who says their age, town or school; anyone who gives an address or a phone number | **first of all**: ask the owner to hide it now, because it is public. No reply that repeats it, no private message, no meeting |
-   | someone in distress | tell the owner at once: a person answers, not a character and not a draft of ours. The platform has a way to report a person at risk |
+   | someone in distress | **before anything else**: tell the owner at once. A person answers, not a character and not a draft of ours; the owner can give a helpline of that person's country, checked that day, and report a person at risk to the platform. Do not hide it before they have seen it |
+   | a child who says their age, town or school; anyone who gives an address or a phone number | **next, at once**: ask the owner to hide it now, because it is public. No reply that repeats it, no private message, no meeting |
    | a threat | tell the owner at once, keep a copy, no answer |
    | a legal claim, a journalist | tell the owner: no public answer before they decide |
 

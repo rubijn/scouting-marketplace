@@ -23,7 +23,7 @@ it**. The rule is in `${CLAUDE_PLUGIN_ROOT}/references/reading-time.md` (read it
 `references/boards.md`, the whole production order in `references/production.md`.
 
 - `D` = the episode folder (`${CLAUDE_PLUGIN_ROOT}/references/episode-folder.md`: an explicit path, else
-  `videos.dir` of `.scouting/site.json`, else ask).
+  `videos.dir` of `.scouting/site.json`, else the folder of its `channel.publication`, else ask).
 - `S="${CLAUDE_PLUGIN_ROOT}/skills/storyboard/scripts"`.
 
 The page, the terminal output and the data keys are in French (`ecrans`, `tableau`, `obligatoire`,

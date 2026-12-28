@@ -1,7 +1,7 @@
 {
   "name": "social",
   "displayName": "Social",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The short texts around a publication, in the voice of the account: voice sheet, profile, hook, caption, replies, and a simulated audience to test them. It proposes, it never posts.",
   "author": {
     "name": "rubijn",

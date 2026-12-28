@@ -6,6 +6,8 @@
   file to fill in.
 - A missing list of published videos: the message says what to do for a new channel, and why the list must exist.
   `channel-settings.md` gives the four steps of a new channel.
+- `publish`: when an account cannot be checked, the dry run still shows the file and the texts, and names every problem at
+  once instead of the first one. It gives no code.
 
 ## 0.2.2
 

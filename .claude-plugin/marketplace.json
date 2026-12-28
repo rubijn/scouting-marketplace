@@ -74,7 +74,7 @@
       "name": "vertical-video",
       "displayName": "Vertical video",
       "description": "Script, storyboard, teleprompter, choice of the voice takes, critical review and frame-by-frame remarks of a short vertical explainer video.",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"
@@ -94,7 +94,7 @@
       "name": "social",
       "displayName": "Social",
       "description": "The short texts around a publication, in the voice of the account: voice sheet, profile, hook, caption, replies, and a simulated audience to test them. It proposes, it never posts.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"

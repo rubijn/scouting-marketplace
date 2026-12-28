@@ -1,5 +1,12 @@
 # Changelog — vertical-video
 
+## 0.4.2
+
+- The settings of the plugin `channel` serve here too: without `videos.dir`, the episode folder is the one of
+  `channel.publication`; `video-script` takes its language from `channel.language`.
+- `video-script` ends with `/humanizer:humanize` in any language, when it is installed.
+- `prompteur`: a missing `narration.md` gives a sentence instead of a Python trace.
+
 ## 0.4.1
 
 - `voice-takes`: running `split` again keeps the takes added by hand in `takes.json`, their clips and the choices
