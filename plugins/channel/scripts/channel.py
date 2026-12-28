@@ -5,6 +5,7 @@ A key comes from ai_config.secrets() only, and is never printed. Python stdlib o
 """
 from __future__ import annotations
 
+import http.client
 import json
 import re
 import threading
@@ -23,6 +24,9 @@ VARIABLES = {
     "meta": ("META_ACCESS_TOKEN",),
     "youtube": ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN"),
 }
+ZERNIO = "https://api.zernio.com/v2"
+GRAPH = "https://graph.facebook.com/v27.0"
+YOUTUBE = "https://www.googleapis.com/youtube/v3"
 CONNECTION = re.compile(r"^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*$")
 
 
@@ -31,7 +35,15 @@ class Stop(Exception):
 
 
 class Unavailable(Exception):
-    """One source cannot be read or reached. The message holds no key."""
+    """One source cannot be read or reached. The message holds no key.
+
+    `refused` is true when the service answered that it did not do the work: a write that was refused may be
+    sent again. Otherwise (a cut, a time-out, an error of the service) it may have been done.
+    """
+
+    def __init__(self, message: str, refused: bool = False, data: dict | None = None):
+        super().__init__(message)
+        self.refused, self.data = refused, data or {}
 
 
 # --- settings ---------------------------------------------------------------------------------
@@ -139,44 +151,102 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _opener = urllib.request.build_opener(_NoRedirect)
 
 
-def _reason(body: bytes) -> str:
-    """What the service says of its error: `error` is a text or an object, depending on the service."""
+def _answer(body: bytes) -> dict:
     try:
         data = json.loads(body)
     except ValueError:
-        return ""
-    if not isinstance(data, dict):
-        return ""
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _reason(data: dict) -> str:
+    """What the service says of its error: `error` is a text or an object, depending on the service."""
     error = data.get("error")
     if isinstance(error, dict):
         return " ".join(str(error[k]) for k in ("code", "message") if error.get(k))
     return " ".join(str(x) for x in (error, data.get("error_description")) if x)
 
 
-def call(what: str, url: str, *, params: dict | None = None, token: str | None = None,
-         form: dict | None = None, tries: int = 4) -> dict:
-    """One call that answers JSON: a read, or a POST when `form` is given. Waits and retries on 429."""
+def exchange(what: str, url: str, *, params: dict | None = None, headers: dict | None = None, body=None,
+             method: str | None = None, tries: int = 4, timeout: int = 30) -> tuple[bytes, dict]:
+    """One HTTP exchange: the body and the headers of the answer. Waits and retries on 429 only.
+
+    `body` is bytes, or an open file with its Content-Length in `headers`.
+    """
     if params:
         url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
-    headers = {"User-Agent": "channel-plugin", "Accept": "application/json"}
-    if token:
-        headers["Authorization"] = f"Bearer {token}"  # never in the address
-    body = urllib.parse.urlencode(form).encode() if form is not None else None
+    headers = {"User-Agent": "channel-plugin", "Accept": "application/json", **(headers or {})}
     for attempt in range(1, tries + 1):
         try:
-            with _opener.open(urllib.request.Request(url, data=body, headers=headers), timeout=30) as answer:
-                return json.load(answer)
+            with _opener.open(urllib.request.Request(url, data=body, headers=headers, method=method), timeout=timeout) as answer:
+                return answer.read(), {k.lower(): v for k, v in answer.headers.items()}
         except urllib.error.HTTPError as exc:
             if exc.code == 429 and attempt < tries:
                 wait = exc.headers.get("Retry-After") or ""
                 time.sleep(min(int(wait) if wait.isdigit() else 2, 60))
                 continue
-            raise Unavailable(f"{what}: HTTP {exc.code} {_reason(exc.read())}".strip()) from None
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            data = _answer(exc.read())
+            raise Unavailable(f"{what}: HTTP {exc.code} {_reason(data)}".strip(),
+                              refused=400 <= exc.code < 500 and exc.code != 408, data=data) from None
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as exc:
             raise Unavailable(f"{what}: {getattr(exc, 'reason', None) or type(exc).__name__}") from None
-        except ValueError:
-            raise Unavailable(f"{what}: the answer is not JSON") from None
     raise AssertionError("unreachable")
+
+
+def call(what: str, url: str, *, params: dict | None = None, token: str | None = None, form: dict | None = None,
+         data: dict | None = None, headers: dict | None = None, tries: int = 4) -> dict:
+    """One call that answers JSON: a read, or a POST when `form` (fields) or `data` (JSON) is given."""
+    headers = dict(headers or {})
+    if token:
+        headers["Authorization"] = f"Bearer {token}"  # never in the address
+    body = None
+    if form is not None:
+        body = urllib.parse.urlencode(form).encode()
+    elif data is not None:
+        body, headers["Content-Type"] = json.dumps(data).encode(), "application/json"
+    raw, _ = exchange(what, url, params=params, headers=headers, body=body, tries=tries)
+    try:
+        return json.loads(raw)
+    except ValueError:
+        raise Unavailable(f"{what}: the answer is not JSON") from None
+
+
+def youtube_token(keys) -> str:
+    """An access to YouTube for one hour."""
+    answer = call("YouTube access", "https://oauth2.googleapis.com/token", form={
+        "client_id": keys["YOUTUBE_CLIENT_ID"], "client_secret": keys["YOUTUBE_CLIENT_SECRET"],
+        "refresh_token": keys["YOUTUBE_REFRESH_TOKEN"], "grant_type": "refresh_token"})
+    if not answer.get("access_token"):
+        raise Unavailable("YouTube access: Google gave no token")
+    return answer["access_token"]
+
+
+def choose(rows: list[dict], wanted: str | None, network: str) -> dict:
+    """The account of the channel among those a connection reaches."""
+    if wanted:
+        rows = [r for r in rows if (r.get("username") or "").lower() == wanted.lower()]
+        if not rows:
+            raise Unavailable(f"the connection does not reach the {network} account {wanted}")
+    if not rows:
+        raise Unavailable(f"the connection reaches no {network} account")
+    if len(rows) > 1:
+        names = ", ".join(str(r.get("username")) for r in rows)
+        raise Unavailable(f"the connection reaches several {network} accounts ({names}): "
+                          f"name one in channel.handles.{network}")
+    return rows[0]
+
+
+def zernio_rows(key: str, path: str, **params) -> list[dict]:
+    """Every row of a list of Zernio. A page may be empty and not be the last one."""
+    rows, cursor = [], None
+    while True:
+        page = call(f"Zernio {path}", ZERNIO + path, token=key,
+                    params={**params, "limit": 100, **({"cursor": cursor} if cursor else {})})
+        rows += page.get("data") or []
+        paging = page.get("pagination") or {}
+        cursor = paging.get("nextCursor") if paging.get("hasMore") else None
+        if not cursor:
+            return rows
 
 
 # --- addresses --------------------------------------------------------------------------------

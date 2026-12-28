@@ -8,12 +8,18 @@ this section is written: no script to copy.
 {
   "channel": {
     "name": "My Channel",
+    "language": "en",
+    "timezone": "Europe/Paris",
+    "ai_label": true,
     "accounts": {
       "tiktok": "zernio/my-channel",
-      "instagram": { "publish": "meta/my-channel", "stats": "zernio/my-channel" },
+      "instagram": "meta/my-channel",
       "youtube": "youtube/my-channel"
     },
-    "handles": { "tiktok": "my.channel" },
+    "handles": { "youtube": "UCxxxxxxxxxxxxxxxxxxxxxx" },
+    "youtube": { "category": "24", "made_for_kids": false },
+    "publication": "episodes/{slug}/publication.md",
+    "video": "episodes/{slug}/*.mp4",
     "published": "episodes/published.json",
     "stats": "episodes/stats"
   }
@@ -26,7 +32,14 @@ Paths are relative to the root of the repository and stay inside it.
 | --- | --- | --- |
 | `channel.name` | no | the name printed at the top. Default: the folder of the repository |
 | `channel.accounts` | yes | one connection `service/name` per network, among `tiktok`, `instagram`, `youtube`. A network that is not there is not read. When a connection may publish but not read the figures, or the reverse, give two: `{"publish": "…", "stats": "…"}` |
-| `channel.handles` | when a connection reaches several accounts of a network | the account name on that network |
+| `channel.handles` | when a connection reaches several accounts of a network | the account name on that network. For `youtube`, the id of the channel (`UC…`): `publish` then refuses to send to another one |
+| `channel.ai_label` | `publish` | `true` when the videos hold AI-generated pictures or voices to declare, else `false`. Sent to every network. No default: it is a declaration |
+| `channel.youtube` | `publish`, YouTube | `category`, the number YouTube gives it (`22` people, `23` comedy, `24` entertainment, `27` education, `28` science), and `made_for_kids`, a legal declaration: no default |
+| `channel.publication` | `publish` | the file that holds the texts of a video, `{slug}` being its short name |
+| `channel.video` | no | where the final file is, `*` allowed; it must match one file. Otherwise `--video` |
+| `channel.language` | no | sent to YouTube as the language of the video |
+| `channel.timezone` | no | the time zone of `--at`. Default: the one of the machine |
+| `channel.check` | no | a command of the project that must succeed before a video goes out, `{slug}` allowed: `make check-video SLUG={slug}`. It reads and sends nothing |
 | `channel.published` | yes | the list of the published videos, below |
 | `channel.stats` | `stats` | the folder of the records, one `<YYYY-MM-DD>.json` per day |
 
@@ -36,9 +49,12 @@ Paths are relative to the root of the repository and stay inside it.
 
 | Service | Networks | What it needs | Variables |
 | --- | --- | --- | --- |
-| `zernio` | `tiktok`, `instagram` | an API key of [Zernio](https://zernio.com), with the account connected there | `ZERNIO_API_KEY` |
-| `meta` | `instagram` | the token of a system user of Meta Business, with the professional account assigned to it, `instagram_basic` and, for the figures, `instagram_manage_insights` | `META_ACCESS_TOKEN` |
-| `youtube` | `youtube` | an OAuth client and the refresh token of the channel, with `youtube.readonly` and `yt-analytics.readonly` | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN` |
+| `zernio` | `tiktok`, `instagram`, `youtube` (publish only) | an API key of [Zernio](https://zernio.com), with the account connected there | `ZERNIO_API_KEY` |
+| `meta` | `instagram` | the token of a system user of Meta Business, with the professional account assigned to it: `instagram_basic`, `instagram_content_publish` to publish, `instagram_manage_insights` for the figures. It cannot schedule | `META_ACCESS_TOKEN` |
+| `youtube` | `youtube` | an OAuth client and the refresh token of the channel, with `youtube.readonly`, `youtube.upload` to publish and `yt-analytics.readonly` for the figures | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN` |
+
+TikTok is the only network that needs a third party: it keeps the posts of a tool it has not audited private, and does
+not audit a tool made for one's own accounts. Instagram and YouTube have their own API, free, for both uses.
 
 The keys are looked for in the environment, then through an `accounts` command when one is installed, then in
 `~/.config/ai/<service>/<name>.json` (`config.md`). The scripts read them in their own process and never print
@@ -63,6 +79,32 @@ One JSON file, by network, then by video, with the public address:
   video is another video: `my-first-video-v2`.
 - A network without a given video simply does not list it.
 - `"2026-01-31 post abc123"` is accepted when the network gave no address yet: the id of the publishing tool.
+  `publish.py --settle` replaces it with the address.
+- `publish` writes this file. What was sent and not yet seen online is under `pending`, by video then by network: never
+  edit it by hand, it is what prevents a second publication. Commit the file after each publication.
+
+## `channel.publication`: the texts
+
+One ```` ```text ```` block under a heading for each network, and a title for YouTube. Everything else in the file is free.
+
+````markdown
+## TikTok
+
+```text
+The caption, with its #hashtags
+```
+
+## YouTube
+
+Title: `The title, 100 characters at most`
+
+```text
+The description
+```
+````
+
+A network without its own heading takes the block under `## Caption` (or `## Légende`); the YouTube title is then the
+`# ` heading of the file, without « Short video: » or « Vidéo courte : ».
 
 ## The record
 

@@ -14,7 +14,7 @@ each directory under `plugins/` is one plugin, installable on its own:
 | `scouting` | turns the links of a daily note into filed vault notes (`raindrop-daily`, `search-links`, `daily-scouting`, `skill-note`, `software-note`); `search-links` finds links by searching TikTok, YouTube and Instagram in the user's Chrome |
 | `publishing` | writes a bilingual popular-science article from a vault note, and a digest of links (`article`, `digest`) |
 | `vertical-video` | scripts, storyboards, teleprompts and reviews a short vertical video, compares the takes of its voice, and gives the author a page to annotate any rendered video (`video-script`, `storyboard`, `prompteur`, `voice-takes`, `video-review`, `video-notes`); `video-benchmark` compares the openings of public accounts before writing |
-| `channel` | the tools of a channel of short videos, the same for every channel: reads the audience figures of its published videos on TikTok, Instagram and YouTube (`stats`) |
+| `channel` | the tools of a channel of short videos, the same for every channel: publishes a video on TikTok, Instagram and YouTube after a dry run and an explicit yes (`publish`), reads the audience figures of the published ones (`stats`) |
 | `humanizer` | removes the signs of AI writing from a text in any language, one profile per language (`humanize`) |
 
 The chain: links collected during the day → `scouting` files them as notes → `publishing`

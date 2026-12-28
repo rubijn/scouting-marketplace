@@ -1,5 +1,13 @@
 # Changelog — channel
 
+## 0.2.0
+
+- New skill `publish`: one video on TikTok (Zernio, API v2), Instagram (Meta's API) and YouTube (its API), now or
+  scheduled. A dry run gives a code that stands for this exact video, texts, accounts and time; only that code sends.
+  What is sent is written before the step that may publish, then followed: a lost answer or a machine that stops never
+  leads to a second publication. `--settle` writes the addresses and never sends.
+- Settings: `ai_label`, `youtube`, `publication`, `video`, `language`, `timezone`, `check`.
+
 ## 0.1.0
 
 - New plugin: the tools of a channel of short videos, set up by the `channel` section of `.scouting/site.json`
