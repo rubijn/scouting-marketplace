@@ -199,8 +199,9 @@ def too_long(network: str, text: str, title: str | None) -> list[str]:
                                  (len(text.encode()) > 5000, "the description is over 5000 bytes"),
                                  (re.search("[<>]", title + text), "YouTube refuses < and >")) if bad]
     size = len(text.encode("utf-16-le")) // 2
+    # Instagram: 5 hashtags since December 2025 (help.instagram.com/351460621611097); its page for developers still says 30
     return [m for bad, m in ((size > 2200, f"the text has {size} characters, 2200 at most"),
-                             (network == "instagram" and tags > 30, f"{tags} hashtags, 30 at most")) if bad]
+                             (network == "instagram" and tags > 5, f"{tags} hashtags, 5 at most")) if bad]
 
 
 def the_video(channel: ch.Channel, slug: str, given: Path | None) -> Path:
