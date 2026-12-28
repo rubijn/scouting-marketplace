@@ -180,7 +180,7 @@ def cmd_batch(a) -> None:
     left = [r for r in load(a.run) if not r["filtered"] and r["n"] not in seen]
     print(f"{len(left)} unread, {min(a.size, len(left))} below. Append to verdicts.tsv: number<TAB>label<TAB>reason")
     for r in left[: a.size]:
-        who = f"@{r['author']}" + (f" ({short(r['followers'])} followers)" if r["followers"] is not None else "") if r["author"] else "-"
+        who = f"@{cell(r['author'], 60)}" + (f" ({short(r['followers'])} followers)" if r["followers"] is not None else "") if r["author"] else "-"
         length = f"{round(r['duration'])} s" if r["duration"] else "?"
         print(f"{r['n']} | {r['engine']} | {who} | {short(r['views'])} views | {short(r['likes'])} likes | {length} | {r['date'] or '?'} | "
               f"{','.join(r['flags']) or '-'} | q: {'; '.join(r['queries'])[:60]} | {cell(r['text'], 180)}")
@@ -207,7 +207,7 @@ def cmd_report(a) -> None:
             group = sorted((r for r in mine if r["label"] == k), key=lambda r: -weight(r))
             out += [f"## {k} ({len(group)})", "", "| Views | Likes | Length | Date | Account | Link | Caption | Why |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
             for r in group:
-                who = r["author"] + (f" ({short(r['followers'])})" if r["followers"] is not None else "")
+                who = cell(r["author"], 60) + (f" ({short(r['followers'])})" if r["followers"] is not None else "")
                 out.append(f"| {short(r['views'])} | {short(r['likes'])} | {str(round(r['duration'])) + ' s' if r['duration'] else '?'} | {r['date'] or '?'} | {who or '?'} | "
                            f"{r['url']} | {cell(r['text'], 100)} | {cell(r['reason'], 80)} |")
             out.append("")
@@ -224,7 +224,7 @@ def cmd_report(a) -> None:
         ratio = lambda g: max(weight(r) for r in g) / g[0]["followers"] if g[0]["followers"] else 0
         for name, g in sorted(accounts.items(), key=lambda kv: -ratio(kv[1])):
             if len(g) >= 2 or ratio(g) >= 5:
-                out.append(f"| {name} | {short(g[0]['followers'])} | {len(g)} | {short(max(weight(r) for r in g))} | {f'{ratio(g):.0f}' if g[0]['followers'] else '?'} |")
+                out.append(f"| {cell(name, 60)} | {short(g[0]['followers'])} | {len(g)} | {short(max(weight(r) for r in g))} | {f'{ratio(g):.0f}' if g[0]['followers'] else '?'} |")
         (a.run / f"accounts-{engine}.md").write_text("\n".join(out) + "\n", encoding="utf-8")
         print(engine, len(mine), dict(per), "| kept:", len(kept))
 

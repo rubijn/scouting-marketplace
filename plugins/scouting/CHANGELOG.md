@@ -1,5 +1,10 @@
 # Changelog — scouting
 
+## 0.5.1
+
+- `search-links`: an account name that holds a `|` no longer shifts the columns of
+  `links-{engine}.md` and `accounts-{engine}.md`; `links.tsv` keeps the name as it is.
+
 ## 0.5.0
 
 - New skill `search-links`: runs a list of queries on TikTok, YouTube and Instagram in the
