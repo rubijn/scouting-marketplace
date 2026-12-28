@@ -1,8 +1,7 @@
 ---
 name: confluence-notes
-description: Launch the confluence-to-obsidian agent for a Confluence space — profile it, design or reuse its config, then drive the confluence-sync CLI to build or re-sync its vault. Takes the space key as its argument.
+description: Launch the confluence-to-obsidian agent for a Confluence space — profile it, design or reuse its config, then drive the confluence-sync CLI to build or re-sync its vault. Use when the user asks to import, sync or re-sync a Confluence space into Obsidian. Takes the space key as its argument.
 argument-hint: "<SPACE-KEY>"
-disable-model-invocation: true
 context: fork
 agent: obsidian-vault:confluence-to-obsidian
 background: false
