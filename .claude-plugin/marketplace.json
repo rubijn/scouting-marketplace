@@ -6,7 +6,7 @@
     "url": "https://github.com/rubijn"
   },
   "metadata": {
-    "description": "From links scouted in an Obsidian vault to bilingual articles, link digests and vertical videos",
+    "description": "From links scouted in an Obsidian vault to bilingual articles, link digests, vertical videos and the texts that go with them",
     "version": "0.1.0"
   },
   "renames": {},
@@ -89,6 +89,28 @@
         "shorts"
       ],
       "source": "./plugins/vertical-video"
+    },
+    {
+      "name": "social",
+      "displayName": "Social",
+      "description": "The short texts around a publication, in the voice of the account: voice sheet, profile, hook, caption, replies, and a simulated audience to test them. It proposes, it never posts.",
+      "version": "0.1.0",
+      "author": {
+        "name": "rubijn",
+        "url": "https://github.com/rubijn"
+      },
+      "homepage": "https://github.com/rubijn/scouting-marketplace/tree/main/plugins/social",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "social-media",
+        "copywriting",
+        "hook",
+        "caption",
+        "voice",
+        "audience"
+      ],
+      "source": "./plugins/social"
     },
     {
       "name": "channel",

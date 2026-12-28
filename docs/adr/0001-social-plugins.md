@@ -1,8 +1,27 @@
 # ADR 0001 — A `social` plugin for short texts, and a vendored plugin for third-party skills
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-28, by the owner), with the amendments below
 - **Date:** 2026-12-21
 - **Depends on:** —
+
+## Amendments of 2026-12-28
+
+Decided when the ADR was accepted. They win over the text below.
+
+1. **Six skills, `panel` included.** The vendored plugin of § 4 is postponed: no publication has missed it yet. The
+   rule of § 1 to § 3 holds; the slug and the four candidates are decided when one is needed.
+2. **One upstream instead of two for the five writing skills**: `social-media-skills/skills`, read in full at commit
+   `f28cef2`. The hook library of `nicojunk/claude-ig` was read in part (its skill and its first two categories, commit
+   `5e9b2d9`) and is not used: ready-made sentences for one trade in one language, ranked by the likes of one account,
+   and a mark out of 25.
+3. **No scoring grid**, for `hook` and `caption` alike. A mark given by a model does not tell a good opening from a bad one;
+   the choice goes to the author, then to the retention curve.
+4. **A voice sheet lives in `.scouting/voices/<name>.md`** of the project, one file per account or character. No key is
+   added to the site contract.
+5. **`hook` and the script skill of `vertical-video` do not overlap**: a narrated explainer keeps the hook step of
+   `video-script`; `hook` serves everything else, a video without a voice included.
+6. **What was left out of the upstream**: growth figures given without a source we could check, comments left under other
+   accounts to borrow their audience, urgency, and its publishing service.
 
 ## Context
 
@@ -155,21 +174,26 @@ without.
 
 ## Tasks
 
-- [ ] Accept, amend or reject this ADR; choose the slug of the vendored plugin.
-- [ ] `AGENTS.md`: the rule of § 5, the two plugins in the table, the catalog description.
-- [ ] `plugins/social`: manifest, catalog entry, `README.md` with `## Based on`, `LICENSES/`,
+- [x] Accept, amend or reject this ADR; choose the slug of the vendored plugin
+      (accepted 2026-12-28; the slug waits for that plugin).
+- [x] `AGENTS.md`: the rule of § 5, the plugin `social` in the table, the catalog description.
+- [x] `plugins/social`: manifest, catalog entry, `README.md` with `## Based on`, `LICENSES/`,
       `CHANGELOG.md`.
-- [ ] Where a voice sheet lives in a project and its format, written in `references/` of
+- [x] Where a voice sheet lives in a project and its format, written in `references/` of
       `voice` and read the same way by the four other skills.
-- [ ] Skill `voice`.
-- [ ] Skill `profile`, with the platform limits in `references/`.
-- [ ] Skill `hook`.
-- [ ] Skill `caption`.
-- [ ] Skill `reply`.
-- [ ] Skill `panel` (added 2026-12-22), from `.ai/handoff/2026-12-22-1005-panel-skill.md`, once its
+- [x] Skill `voice`.
+- [x] Skill `profile`, with the platform limits in `references/`.
+- [x] Skill `hook`.
+- [x] Skill `caption`.
+- [x] Skill `reply`.
+- [x] Skill `panel` (added 2026-12-22), from `.ai/handoff/2026-12-22-1005-panel-skill.md`, once its
       open points are settled with the owner.
 - [ ] Each skill tried on a real case, in two languages, with and without `humanizer` installed.
-- [ ] `marketplace-init --with vendor`; the vendored plugin, `tools/vendor/sources.json`,
+      2026-12-28, on two real accounts, nothing published: `voice`, `hook` and `caption` in French with `humanizer`
+      and in English without it; `reply` in French; `profile` in English; `panel` on six thumbnails, one segment of ten.
+      The instructions were corrected after it. Left: `reply` in English, `profile` in French, a whole panel, and a first
+      use by the owner.
+- [ ] (postponed) `marketplace-init --with vendor`; the vendored plugin, `tools/vendor/sources.json`,
       `MARKETPLACE_VENDOR_PLUGIN`.
-- [ ] The four candidates read under § 2; those that pass are vendored, each with the reading
+- [ ] (postponed) The four candidates read under § 2; those that pass are vendored, each with the reading
       noted in its merge request.

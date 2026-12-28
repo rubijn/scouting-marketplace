@@ -18,6 +18,7 @@ Confluence space ──► obsidian-vault ──► a synced vault
 | [`scouting`](plugins/scouting) | `raindrop-daily`, `search-links`, `daily-scouting`, `skill-note`, `software-note` | pull the day's bookmarks into a daily note, or find links by searching video platforms in your own Chrome, then file every link as a proper note: a tool, an agent skill, a repo, a video, an article, a TODO |
 | [`publishing`](plugins/publishing) | `article`, `digest` | write a neutral popular-science article in two languages from one note, or a digest of the best links of a day or a week |
 | [`vertical-video`](plugins/vertical-video) | `video-benchmark`, `video-script`, `storyboard`, `prompteur`, `voice-takes`, `video-review`, `video-notes` | turn an article into a short vertical video you voice yourself: script, reading-time storyboard, teleprompter, a page to choose the best take of each sentence, critical review of the render, a page to write your own remarks frame by frame |
+| [`social`](plugins/social) | `voice`, `profile`, `hook`, `caption`, `reply`, `panel` | write the short texts around a publication in the voice of the account, and show a thumbnail, an opening or a text to a simulated audience before it is published; it proposes, it never posts |
 | [`channel`](plugins/channel) | `publish`, `stats` | publish the videos of a channel on TikTok, Instagram and YouTube, once each and only after your yes, then follow them: one dated record of their audience figures, compared with the one before |
 | [`mail`](plugins/mail) | `mail` | read, search and draft in a Gmail mailbox from any project; it never sends |
 | [`humanizer`](plugins/humanizer) | `humanize` | remove the signs of AI writing from a text in its own language: shared rules plus one profile per language (English, French), extensible to others |
@@ -33,6 +34,7 @@ claude plugin marketplace add rubijn/scouting-marketplace
 claude plugin install scouting@scouting
 claude plugin install publishing@scouting
 claude plugin install vertical-video@scouting
+claude plugin install social@scouting
 claude plugin install channel@scouting
 claude plugin install mail@scouting
 claude plugin install humanizer@scouting
