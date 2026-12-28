@@ -1,0 +1,21 @@
+{
+  "name": "social",
+  "displayName": "Social",
+  "version": "0.1.0",
+  "description": "The short texts around a publication, in the voice of the account: voice sheet, profile, hook, caption, replies, and a simulated audience to test them. It proposes, it never posts.",
+  "author": {
+    "name": "rubijn",
+    "url": "https://github.com/rubijn"
+  },
+  "homepage": "https://github.com/rubijn/scouting-marketplace/tree/main/plugins/social",
+  "repository": "https://github.com/rubijn/scouting-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "social-media",
+    "copywriting",
+    "hook",
+    "caption",
+    "voice",
+    "audience"
+  ]
+}

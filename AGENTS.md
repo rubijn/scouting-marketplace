@@ -14,6 +14,7 @@ each directory under `plugins/` is one plugin, installable on its own:
 | `scouting` | turns the links of a daily note into filed vault notes (`raindrop-daily`, `search-links`, `daily-scouting`, `skill-note`, `software-note`); `search-links` finds links by searching TikTok, YouTube and Instagram in the user's Chrome |
 | `publishing` | writes a bilingual popular-science article from a vault note, and a digest of links (`article`, `digest`) |
 | `vertical-video` | scripts, storyboards, teleprompts and reviews a short vertical video, compares the takes of its voice, and gives the author a page to annotate any rendered video (`video-script`, `storyboard`, `prompteur`, `voice-takes`, `video-review`, `video-notes`); `video-benchmark` compares the openings of public accounts before writing |
+| `social` | the short texts around a publication, in the voice of the account: `voice` (the sheet the others read), `profile`, `hook`, `caption`, `reply`; and `panel`, a simulated audience run blind. It proposes, it never posts |
 | `channel` | the tools of a channel of short videos, the same for every channel: publishes a video on TikTok, Instagram and YouTube after a dry run and an explicit yes (`publish`), reads the audience figures of the published ones (`stats`) |
 | `mail` | reads, searches and drafts in a Gmail mailbox from any project; it has no command that sends (`mail`) |
 | `humanizer` | removes the signs of AI writing from a text in any language, one profile per language (`humanize`) |
@@ -48,7 +49,7 @@ disagrees with an ADR, the ADR wins and this table needs fixing.
 
 | Topic | ADR | Built now? |
 | --- | --- | --- |
-| A `social` plugin for short texts (voice sheet, profile, hook, caption, reply) and a vendored plugin for third-party skills, under one rule: vendor, rewrite or reject | 0001 | No: proposed on 2026-12-21, not accepted (0/13); nothing is built |
+| A `social` plugin for short texts (voice sheet, profile, hook, caption, reply) and a vendored plugin for third-party skills, under one rule: vendor, rewrite or reject | 0001 | In part (10/13): accepted on 2026-12-28, plugin `social` built; left: the rest of the trials, and the vendored plugin, postponed |
 
 `.ai/` holds the working material of agents, versioned: see [`.ai/README.md`](.ai/README.md).
 The last memo of `.ai/handoff/` says where the last session stopped.
@@ -98,11 +99,12 @@ claude plugin install <plugin>@scouting
   sends.
 - **No channel enters this repository.** No name, account, address or character of a real channel, examples
   and tests included: what makes a channel its own stays in its repository.
-- **Third-party skills are never copied here.** They are dependencies, listed in the plugin
-  README with their source and licence. One exception, decided by the owner: `humanizer` adapts two MIT
-  skills into its language profiles, with their licences in `plugins/humanizer/LICENSES/`, their
-  authors and versions named in the profile headers and the plugin README. Such an adaptation keeps
-  its upstream licence text and never drops an author.
+- **A third-party skill is vendored, rewritten, or stays a dependency** (ADR 0001). *Rewritten*: a first-party
+  skill written from the method, never from a copied file; the plugin README names each upstream, its licence and
+  what was taken, and `LICENSES/<owner>-<repo>.txt` keeps its licence text (`humanizer`, `social`). *Vendored*:
+  unchanged at a pinned commit, in one vendored plugin, only when it passes every criterion of the ADR; that plugin
+  is postponed, so nothing is vendored today. *Dependency*: listed in the plugin README with its source and licence.
+  Never drop an author, never install a skill through its own script.
 
 ## Configuration: one convention
 
