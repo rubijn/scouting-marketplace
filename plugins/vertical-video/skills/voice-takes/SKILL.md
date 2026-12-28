@@ -55,6 +55,11 @@ The page and the keys of `takes.json` are in French, like the plugin's other pag
    transcription and measures, not on listening: the author's ear decides.
 5. **New recordings.** Run `split` again: transcriptions are kept by sound, so only the new file costs time,
    and lines already given a reason or a remark keep their choice. Update steps 2 to 4 for the lines concerned.
+   **A take added by hand** in `D/takes.json` is recognised by the name of its clip: any `wav` other than the
+   names `split` gives its own cuts (`NN-N.wav`, such as `03-2.wav`). Name it `03-main.wav`, put the clip in
+   `D/.check/takes/`, and give the take an `id` unique in its line and every key the other takes have. `split`
+   then keeps the take, its clip and the choice of it, as long as the line's text is the same in `narration.md`;
+   otherwise it prints the take it left out. A clip named like a cut is deleted.
 6. **Choices.** The author clicks « Copier mes choix » and pastes. `python3 -I "$T" apply D -` with that text
    on stdin. A line marked « à refaire » waits for a new recording; a remark is a request, answer each one.
    An author who says the proposal is fine has chosen: go on.

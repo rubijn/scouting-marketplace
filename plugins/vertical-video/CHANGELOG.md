@@ -1,5 +1,11 @@
 # Changelog — vertical-video
 
+## 0.4.1
+
+- `voice-takes`: running `split` again keeps the takes added by hand in `takes.json`, their clips and the choices
+  that name them. Such a take is recognised by its `wav`, any name other than those of the script's own cuts
+  (`NN-N.wav`). A take whose sentence is no longer in `narration.md` is printed instead of vanishing.
+
 ## 0.4.0
 
 - New skill `video-notes`: an offline page where the author goes through a rendered video frame by frame, circles

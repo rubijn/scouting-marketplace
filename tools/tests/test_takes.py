@@ -7,7 +7,9 @@ import sys
 import tempfile
 import types
 import unittest
+from array import array
 from contextlib import redirect_stdout
+from unittest import mock
 
 P = pathlib.Path(__file__).resolve().parents[2] / "plugins/vertical-video/skills/voice-takes/scripts/takes.py"
 spec = importlib.util.spec_from_file_location("takes", P)
@@ -84,6 +86,89 @@ class Apply(unittest.TestCase):
     def test_unknown_take_is_refused(self):
         with self.assertRaises(SystemExit):
             self.run_apply("1: C\n")
+
+
+class SplitAgain(unittest.TestCase):
+    """The real cmd_split; only the sound and the model are replaced."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.d = pathlib.Path(tmp.name)
+        self.work = self.d / ".check/takes"
+        self.write(LINES[:2])
+
+    def write(self, lines):
+        (self.d / "narration.md").write_text("# Essai\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
+
+    def split(self, said=" ".join(LINES[:2])):
+        heard = [types.SimpleNamespace(word=w["w"], start=w["s"], end=w["e"]) for w in words(said)]
+        model = types.SimpleNamespace(transcribe=lambda *a, **k: ([types.SimpleNamespace(words=heard)], None))
+        measured = {"lufs": -20.0, "crete": -3.0, "ton": 5.0, "pauses": [], "sature": False}
+        fakes = {"recordings": lambda d, raw: [d / "MIC1.wav"], "load": lambda *a: array("f", [0.0] * 10), "envelope": lambda x: [],
+                 "missed_voice": lambda env, ws: [], "bounds": lambda env, ws, i, j: (ws[i]["s"], ws[j - 1]["e"]),
+                 "measure": lambda x: dict(measured), "open_model": lambda *a: model,
+                 "ff": lambda *a, **k: pathlib.Path(a[-1]).write_bytes(b"cut")}
+        out = io.StringIO()
+        with mock.patch.multiple(takes, **fakes), redirect_stdout(out):
+            takes.cmd_split(self.d, types.SimpleNamespace(raw=None, lang="fr", model=said, device="cpu"))
+        return self.lines(), out.getvalue()
+
+    def lines(self):
+        return json.loads((self.d / "takes.json").read_text(encoding="utf-8"))["lignes"]
+
+    def add(self, choose=True, **keys):
+        data = json.loads((self.d / "takes.json").read_text(encoding="utf-8"))
+        line = data["lignes"][0]
+        take = {**line["prises"][0], "id": "montée", "wav": "01-main.wav", **keys}
+        line["prises"].append(take)
+        if choose:
+            line["choix"] = take["id"]
+        takes.save(self.d, data)
+        (self.work / take["wav"]).write_bytes(b"by hand")
+        return take
+
+    def test_take_added_by_hand_its_clip_and_its_choice_are_kept(self):
+        self.split()
+        take = self.add()
+        (self.work / "09-9.wav").write_bytes(b"old cut")
+        for _ in range(2):
+            ls, _ = self.split()
+            self.assertEqual([t["id"] for t in ls[0]["prises"]], ["MIC1", "montée"])
+            self.assertEqual(ls[0]["prises"][1], take)
+            self.assertEqual((ls[0]["choix"], ls[0]["refaire"], ls[1]["choix"]), ("montée", False, "MIC1"))
+        self.assertEqual((self.work / "01-main.wav").read_bytes(), b"by hand")
+        self.assertEqual(sorted(f.name for f in self.work.glob("*.wav")), ["01-1.wav", "01-main.wav", "02-1.wav"])
+
+    def test_not_chosen_it_is_kept_without_being_proposed(self):
+        self.split()
+        self.add(choose=False)
+        ls, _ = self.split()
+        self.assertEqual((ls[0]["choix"], len(ls[0]["prises"])), ("MIC1", 2))
+
+    def test_line_with_only_a_take_added_by_hand(self):
+        self.split()
+        self.add()
+        ls, _ = self.split(LINES[1])
+        self.assertEqual(([t["id"] for t in ls[0]["prises"]], ls[0]["choix"], ls[0]["refaire"]), (["montée"], "montée", False))
+
+    def test_a_cut_never_takes_the_id_of_a_take_added_by_hand(self):
+        self.split()
+        self.add(id="MIC1 n°2")
+        ls, _ = self.split(" ".join([LINES[0], LINES[0], LINES[1]]))
+        self.assertEqual([(t["id"], t["wav"]) for t in ls[0]["prises"]],
+                         [("MIC1 n°1", "01-1.wav"), ("MIC1 n°2 bis", "01-2.wav"), ("MIC1 n°2", "01-main.wav")])
+        self.assertEqual(ls[0]["choix"], "MIC1 n°2")
+
+    def test_line_gone_from_the_narration_is_reported(self):
+        self.split()
+        self.add()
+        self.write([LINES[1]])
+        ls, out = self.split()
+        self.assertEqual([l["texte"] for l in ls], [LINES[1]])
+        self.assertIn("NOT kept", out)
+        self.assertIn('"wav": "01-main.wav"', out)
+        self.assertTrue((self.work / "01-main.wav").exists())
 
 
 if __name__ == "__main__":
