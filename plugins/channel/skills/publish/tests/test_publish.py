@@ -394,7 +394,8 @@ class Limits(unittest.TestCase):
     def test_lengths(self):
         self.assertEqual(pub.too_long("tiktok", "é" * 2200, None), [])
         self.assertTrue(pub.too_long("tiktok", "😀" * 1101, None))
-        self.assertTrue(pub.too_long("instagram", "#a " * 31, None))
+        self.assertEqual(pub.too_long("instagram", "#a " * 5, None), [])
+        self.assertTrue(pub.too_long("instagram", "#a " * 6, None))
         self.assertTrue(pub.too_long("youtube", "a > b", "t"))
         self.assertTrue(pub.too_long("youtube", "a", "t" * 101))
 

@@ -1,5 +1,9 @@
 # Changelog — channel
 
+## 0.2.2
+
+- `publish` refuses an Instagram caption with more than 5 hashtags, the limit since December 2025. It let 30 through.
+
 ## 0.2.1
 
 - `config.md` lists the keys of the new `mail` plugin (`MAIL_ACCOUNT`, Gmail). Nothing else changes.
