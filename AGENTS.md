@@ -15,6 +15,7 @@ each directory under `plugins/` is one plugin, installable on its own:
 | `publishing` | writes a bilingual popular-science article from a vault note, and a digest of links (`article`, `digest`) |
 | `vertical-video` | scripts, storyboards, teleprompts and reviews a short vertical video, compares the takes of its voice, and gives the author a page to annotate any rendered video (`video-script`, `storyboard`, `prompteur`, `voice-takes`, `video-review`, `video-notes`); `video-benchmark` compares the openings of public accounts before writing |
 | `channel` | the tools of a channel of short videos, the same for every channel: publishes a video on TikTok, Instagram and YouTube after a dry run and an explicit yes (`publish`), reads the audience figures of the published ones (`stats`) |
+| `mail` | reads, searches and drafts in a Gmail mailbox from any project; it has no command that sends (`mail`) |
 | `humanizer` | removes the signs of AI writing from a text in any language, one profile per language (`humanize`) |
 
 The chain: links collected during the day → `scouting` files them as notes → `publishing`
@@ -133,11 +134,11 @@ The rules a change must keep:
   `deprecated:` line on stderr naming the new path. Nothing moves or deletes a user file.
 
 **Project** (`.scouting/site.json` at the root of the site's repository, committed there):
-the site contract `publishing`, `vertical-video` and `channel` read. The site itself is not part of this
+the site contract `publishing`, `vertical-video`, `channel` and `mail` read. The site itself is not part of this
 marketplace; any static generator works if the project fills this file. The full reference,
 with every key, is `plugins/publishing/references/site-contract.md`; the `videos.*` keys are
 described in `plugins/vertical-video/references/episode-folder.md`, the `channel.*` keys in
-`plugins/channel/references/channel-settings.md`. Minimal example:
+`plugins/channel/references/channel-settings.md`, the `mail.*` keys in `plugins/mail/README.md`. Minimal example:
 
 ```json
 {
@@ -146,6 +147,7 @@ described in `plugins/vertical-video/references/episode-folder.md`, the `channel
   "digests": { "dir": "content/digests", "file": "{id}.yaml" },
   "videos": { "dir": "content/social/{slug}", "style": "content/social/style/style.json", "series": "content/social/my-series" },
   "channel": { "accounts": { "tiktok": "zernio/my-channel", "youtube": "youtube/my-channel" }, "published": "content/published.json", "stats": "content/stats" },
+  "mail": { "account": "gmail/my-channel" },
   "commands": { "check": "make check", "build": "make build", "digest_dry": "make digest-dry ID={id}", "video_dry": "make video-dry SLUG={slug}" }
 }
 ```

@@ -30,6 +30,7 @@ immutable, so the paths never move.
 | `CONFLUENCE_BASE_URL` | `scouting/obsidian-vault/config.json` | the Confluence instance, when a space config names none |
 | `CONFLUENCE_PROFILE` | `scouting/obsidian-vault/config.json` | the profile of the Confluence secret file, `~/.config/ai/confluence/<profile>.json` (default `default`) |
 | `CONFLUENCE_SYNC_PROJECT` | `scouting/obsidian-vault/config.json` | the working folder of `confluence-sync` (space configs, profiles, state) |
+| `MAIL_ACCOUNT` | `scouting/mail/config.json` | the mailbox used outside a project that names its own, e.g. `gmail/me` |
 
 Read and write them with the resolver, never by hand-parsing a file:
 
@@ -61,6 +62,7 @@ one JSON file per service, mode 600, that the user fills in their own editor:
 | Zernio | `~/.config/ai/zernio/<name>.json`, the name a channel gives it in `channel.accounts` | `ZERNIO_API_KEY` |
 | Meta | `~/.config/ai/meta/<name>.json`, same | `META_ACCESS_TOKEN` |
 | YouTube | `~/.config/ai/youtube/<name>.json`, same | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN` |
+| Gmail | `~/.config/ai/gmail/<name>.json`, the name a project gives it in `mail.account` | `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` |
 
 A key is looked for in three places, in this order:
 

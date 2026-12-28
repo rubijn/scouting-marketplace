@@ -1,5 +1,10 @@
 # Changelog — publishing
 
+## 0.5.2
+
+- `site-contract.md`: the `mail` section, read by the new `mail` plugin.
+- `config.md` lists the keys of the new `mail` plugin (`MAIL_ACCOUNT`, Gmail). Nothing else changes.
+
 ## 0.5.1
 
 - `site-contract.md`: the `channel` section, read by the new `channel` plugin.
