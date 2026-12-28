@@ -1,5 +1,9 @@
 # Changelog — scouting
 
+## 0.6.1
+
+- `config.md` lists the keys of the new `channel` plugin (Zernio, Meta, YouTube). Nothing else changes.
+
 ## 0.6.0
 
 - Secrets: when an `accounts` command is installed and knows the connection `<service>/<profile>`, it is asked

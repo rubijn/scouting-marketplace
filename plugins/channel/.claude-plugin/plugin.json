@@ -1,0 +1,20 @@
+{
+  "name": "channel",
+  "displayName": "Channel",
+  "version": "0.1.0",
+  "description": "Tools of a channel of short videos, set up by one settings file: the audience figures of its videos on TikTok, Instagram and YouTube.",
+  "author": {
+    "name": "rubijn",
+    "url": "https://github.com/rubijn"
+  },
+  "homepage": "https://github.com/rubijn/scouting-marketplace/tree/main/plugins/channel",
+  "repository": "https://github.com/rubijn/scouting-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "tiktok",
+    "instagram",
+    "youtube",
+    "statistics"
+  ]
+}
