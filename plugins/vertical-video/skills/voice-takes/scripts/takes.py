@@ -9,6 +9,7 @@
 split    transcribes each recording locally, WITHOUT the script as a prompt (a prompt hides slips), finds every attempt
          at every line of D/narration.md, in any order and in any file, cuts it on the measured silences, transcribes the
          cut alone, measures it, and writes D/takes.json, D/.check/takes/*.wav and the page D/.check/takes/index.html.
+         A take added by hand (its « wav » is not named like a cut, 03-2.wav) is kept, with its clip and the choice of it.
 apply    puts the author's choices and remarks in takes.json.
 montage  joins the chosen takes, levels matched, room tone between them, into D/voix.choix.wav: the raw file to give to
          the voice preparation. The recordings are only read.
@@ -29,6 +30,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 SR = 48000
 RAW_EXT = {".wav", ".m4a", ".mp3", ".flac", ".aif", ".aiff"}
 MADE = ("voix.", "voice.")                       # files the voice preparation writes, never a recording
+CUT = re.compile(r"\d{2,}-\d+\.wav")             # the names split gives its cuts; a take with any other name was added by hand
 FR = dict(zip(map(str, range(21)), "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept "
                                    "dix-huit dix-neuf vingt".split()))
 
@@ -266,8 +268,9 @@ def cmd_split(d, a):
     lines, files = narration_lines(d), recordings(d, a.raw)
     names, work = labels(files), d / ".check" / "takes"
     work.mkdir(parents=True, exist_ok=True)
-    for f in work.glob("*.wav"):   # this script's own cuts
-        f.unlink()
+    for f in work.glob("*.wav"):   # this script's own cuts, not the clips added by hand
+        if CUT.fullmatch(f.name):
+            f.unlink()
     cache_file, model = work / "transcriptions.json", None
     cache = json.loads(cache_file.read_text()) if cache_file.exists() else {}
 
@@ -305,14 +308,18 @@ def cmd_split(d, a):
                     outside[-1]["a"], outside[-1]["texte"] = round(w["e"], 2), outside[-1]["texte"] + w["w"]
                 else:
                     outside.append({"nom": name, "de": round(w["s"], 2), "a": round(w["e"], 2), "texte": w["w"].strip()})
-    old = {l["texte"]: l for l in json.loads((d / "takes.json").read_text())["lignes"]} if (d / "takes.json").exists() else {}
-    out = []
+    before = read(d)["lignes"] if (d / "takes.json").exists() else []
+    by_hand = lambda l: [t for t in l.get("prises", []) if not CUT.fullmatch(t.get("wav", ""))]
+    old, out = {l["texte"]: l for l in before}, []
     for li, text in enumerate(lines):
-        ts = []
+        ts, prev = [], old.get(text, {})
+        added = by_hand(prev)
         for t in found[li]:
             x = t.pop("x")
             same = [o for o in found[li] if o["nom"] == t["nom"]]
             t["id"] = t["nom"] if len(same) == 1 else f'{t["nom"]} n°{1 + next(k for k, o in enumerate(same) if o is t)}'
+            while t["id"] in [o["id"] for o in added]:   # the choice must keep naming the take added by hand
+                t["id"] += " bis"
             cut = x[int(max(0, t["de"] - 0.06) * SR):int((t["a"] + 0.12) * SR)]
             t["wav"] = f"{li + 1:02d}-{len(ts) + 1}.wav"
             m = measure(cut)
@@ -325,12 +332,16 @@ def cmd_split(d, a):
             ts.append(t)
         # a first proposal, to be reviewed: no long hole inside, closest to the text, then not saturated, then the last take
         best = max(range(len(ts)), key=lambda k: (max(ts[k]["pauses"], default=0) < 1.6, round(ts[k]["accord"] * 25), not ts[k]["sature"], k), default=None)
-        prev = old.get(text, {})
         decided = prev.get("pourquoi") or prev.get("remarque") or prev.get("refaire")   # a bare proposal is computed again
-        keep = prev.get("choix") if decided and any(t["id"] == prev.get("choix") for t in ts) else None
+        # split never proposes a take added by hand: when one is chosen, somebody chose it
+        keep = prev.get("choix") if any(t["id"] == prev.get("choix") for t in (ts if decided else []) + added) else None
         out.append({"n": li + 1, "texte": text, "choix": keep or (ts[best]["id"] if ts else None), "pourquoi": prev.get("pourquoi", "") if keep else "",
-                    "refaire": bool(keep and prev.get("refaire")) or not ts, "remarque": prev.get("remarque", "") if keep else "",
-                    "prises": [{k: v for k, v in t.items() if k != "nom"} for t in ts]})
+                    "refaire": bool(keep and prev.get("refaire")) or not (keep or ts), "remarque": prev.get("remarque", "") if keep else "",
+                    "prises": [{k: v for k, v in t.items() if k != "nom"} for t in ts] + added})
+    for l in before:
+        for t in by_hand(l):
+            if not any(t is o for new in out for o in new["prises"]):
+                print(f'take added by hand NOT kept, no line reads « {l["texte"]} » any more: {json.dumps(t, ensure_ascii=False)}')
     cache_file.write_text(json.dumps(cache, ensure_ascii=False))
     save(d, {"langue": a.lang, "modele": a.model, "lignes": out, "hors_texte": outside})
     report(d)
