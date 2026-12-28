@@ -1,5 +1,10 @@
 # Changelog — mail
 
+## 0.1.1
+
+- A missing key: the message now gives the `accounts connect <service>/<name>` command when `accounts` is installed, before the
+  file to fill in.
+
 ## 0.1.0
 
 - New plugin, new skill `mail`: list, search, read and draft in a Gmail mailbox over IMAP. No command sends.

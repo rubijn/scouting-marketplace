@@ -1,7 +1,7 @@
 {
   "name": "mail",
   "displayName": "Mail",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Read, search and draft in a Gmail mailbox from any project, with an app password. It never sends.",
   "author": {
     "name": "rubijn",

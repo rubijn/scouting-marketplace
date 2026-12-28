@@ -1,5 +1,10 @@
 # Changelog — publishing
 
+## 0.5.3
+
+- A missing key: the message now gives the `accounts connect <service>/<name>` command when `accounts` is installed, before the
+  file to fill in.
+
 ## 0.5.2
 
 - `site-contract.md`: the `mail` section, read by the new `mail` plugin.

@@ -101,7 +101,9 @@ class Channel:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except FileNotFoundError:
-            raise Stop(f"channel.published: no file {self.data['published']}") from None
+            raise Stop(f"channel.published: no file {self.data['published']}. A new channel, nothing published yet: create it "
+                       "with {} in it. Otherwise the path is wrong or this checkout is behind: fix that first, this list is "
+                       "what prevents a second publication") from None
         except ValueError as exc:
             raise Stop(f"{self.data['published']} is not JSON: {exc}") from None
         if not isinstance(data, dict) or not all(isinstance(data.get(n, {}), dict) for n in NETWORKS):

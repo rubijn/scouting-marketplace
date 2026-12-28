@@ -426,11 +426,13 @@ def secrets(service: str, profile: str = "default", *, required: Iterable[str] =
         source = "environment"
     missing = [k for k in required if not values[k]]
     if missing:
+        asker = accounts_command(env)
+        connect = f"run `{Path(asker).name} connect {service}/{profile}` in your own terminal, or " if asker else ""
         if data is None and create:
             write_json(path, {k: "" for k in keys})
-            raise ActionNeeded(f"created {path}: open it in your own editor and fill in "
+            raise ActionNeeded(f"created {path}: {connect}open it in your own editor and fill in "
                                f"{', '.join(missing)}", path)
-        raise ActionNeeded(f"{', '.join(missing)} not set in {source}: fill it in your own "
+        raise ActionNeeded(f"{', '.join(missing)} not set in {source}: {connect}fill it in your own "
                            f"editor, or set the variable", path)
     return Secrets(values, source)
 
