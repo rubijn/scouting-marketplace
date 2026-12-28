@@ -1,5 +1,10 @@
 # Changelog — obsidian-vault
 
+## 0.4.0
+
+- An agent can start `confluence-notes` (`disable-model-invocation` removed). A first run still
+  needs a configuration that the user approves.
+
 ## 0.3.0
 
 - New setting `CONFLUENCE_PROFILE`: the Confluence credentials are read from
