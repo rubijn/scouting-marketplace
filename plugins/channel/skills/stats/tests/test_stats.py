@@ -201,7 +201,7 @@ class Failures(Case):
     def test_settings_to_fix_stop_before_any_call(self):
         for changes, said in (({"accounts": {}}, "channel.accounts is missing"), ({"accounts": {"myspace": "a/b"}}, "unknown network"),
                               ({"accounts": {"tiktok": "zernio"}}, "expected"), ({"published": None}, "channel.published is missing"),
-                              ({"published": "absent.json"}, "no file absent.json"), ({"stats": "../elsewhere"}, "leaves the repository")):
+                              ({"published": "absent.json"}, "with {} in it"), ({"stats": "../elsewhere"}, "leaves the repository")):
             with self.subTest(said):
                 self.settings(**changes)
                 self.assertEqual(self.run_stats(), 1)

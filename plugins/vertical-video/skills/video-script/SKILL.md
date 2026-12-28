@@ -24,7 +24,7 @@ From a source to a script the author can record, then (after the render) the sub
 - The source: an article of the site (`articles.dir` and `articles.file` of `.scouting/site.json`; read the
   version in the video's language and the English one for the facts), a note the author names, or a topic
   with its sources. **No fact, number or name absent from the source.**
-- The video language: what the author says, else the first of `site.languages`, else ask.
+- The video language: what the author says, else `channel.language`, else the first of `site.languages`, else ask.
 
 ## Steps
 
@@ -46,7 +46,7 @@ From a source to a script the author can record, then (after the render) the sub
    board; on-screen text limited to labels), the hooks tried and why one was kept, the caption and 3 to 5 hashtags, the
    publishing checklist. The spoken text lives only in `narration.md`.
 5. **Humanise** the narration and the caption once, with the humaniser of the video's language when it is
-   installed (`humaniseur-fr` for French, `humanizer` for English): spoken register, no AI tics. Never let it
+   installed (`/humanizer:humanize`, in any language; else `humaniseur-fr` for French): spoken register, no AI tics. Never let it
    change a fact or a number.
 6. **Fresh review.** Run a subagent that did not write the script, with `script-rules.md` § Review grid
    (R1–R13) and the source. It returns **criterion | remark | proposed fix**. Fix what holds, and show the

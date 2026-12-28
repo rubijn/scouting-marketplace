@@ -21,7 +21,7 @@ never uses an exclamation mark" does. Read `${CLAUDE_PLUGIN_ROOT}/references/rul
 
 1. **Whose voice**, and what it will sign. One sheet per voice. If one exists, start from it and say what changes.
 2. **Gather.** Look first at what the project holds: published captions, replies, articles, scripts. Five to ten texts
-   are enough, three is the floor. Best: what the person said or wrote without help. Leave out what somebody else wrote.
+   are enough, three is the floor (confidence medium at most below five). Best: what the person said or wrote without help. Leave out what somebody else wrote.
    - **Texts written with an AI, then approved and published by the author:** usable, since they were accepted, but they
      also carry the habits of the AI. Keep a habit only when it is a choice (a rule of the project, a correction the author
      made). `basis: approved texts`, confidence medium at most, and ask for three texts typed without help.

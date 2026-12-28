@@ -1,7 +1,7 @@
 {
   "name": "obsidian-vault",
   "displayName": "Obsidian vault",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Import a Confluence space into an Obsidian vault and keep it in sync.",
   "author": {
     "name": "rubijn",

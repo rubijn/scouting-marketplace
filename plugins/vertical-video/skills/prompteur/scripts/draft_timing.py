@@ -81,6 +81,8 @@ def main():
     spec.loader.exec_module(sb_mod)
     sb_file = d / "storyboard.json"
     sb = json.loads(sb_file.read_text(encoding="utf-8")) if sb_file.exists() else None
+    if not (d / "narration.md").is_file():
+        raise SystemExit(f"no narration.md in {d}: write the spoken text first, one line per sentence (video-script)")
     texts = narration_lines(d)
     breath = dict(zip(texts, sb_mod.breaths(d, texts, sb)))
     t, out = START, []

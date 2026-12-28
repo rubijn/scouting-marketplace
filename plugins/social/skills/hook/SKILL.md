@@ -19,6 +19,9 @@ stuck on top of it.
 Read `${CLAUDE_PLUGIN_ROOT}/references/rules.md`, the voice sheet, and the content itself in full: script, storyboard,
 synopsis or film. For a text, `${CLAUDE_PLUGIN_ROOT}/references/platform-limits.md` says where it may be cut.
 
+Nothing made yet, only a subject: say so, work from the facts the owner gives or that you check, with their source, and
+call the openings a first draft.
+
 ## Steps
 
 1. **The place.** What is seen before anyone chooses to stay: the first frame and first two seconds of a video; the
@@ -52,7 +55,7 @@ synopsis or film. For a text, `${CLAUDE_PLUGIN_ROOT}/references/platform-limits.
    first line may well be the answer. Give no score: a mark given by a model does not tell a good
    opening from a bad one.
 6. **Propose three**, each with the way it works, what it rests on in the content, and its risk. Recommend one. The
-   others are worth keeping: write them where the project keeps its hooks, if it does.
+   others are worth keeping: write them where the project keeps its hooks, else leave them in your answer.
 7. **Not sure which?** Offer `panel`: it throws out the openings people do not understand. It does not predict views.
 
 ## After publishing

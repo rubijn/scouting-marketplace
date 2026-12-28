@@ -83,7 +83,7 @@ Without the file, give the episode folder explicitly. Environment, optional:
 | --- | --- | --- | --- |
 | `hyperframes`, `hyperframes-cli`, `hyperframes-registry` (skills) | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Apache-2.0 | composition, stills, render |
 | `short-form-video-script` (skill, optional) | [social-media-skills/skills](https://github.com/social-media-skills/skills) | MIT | `video-script` (method) |
-| `humaniseur-fr` / `humanizer` (skills, optional) | [samber/cc-skills](https://github.com/samber/cc-skills) / your install | MIT | `video-script` |
+| `humanizer` (plugin of this marketplace), or `humaniseur-fr` for French (optional) | here / [samber/cc-skills](https://github.com/samber/cc-skills) | MIT | `video-script` |
 | `earshot` (optional) | [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) | see upstream | `video-review` (sound) |
 | ffmpeg, ffprobe | ffmpeg.org | LGPL/GPL | all |
 | uv, Python 3.10+, Pillow | astral.sh / PyPI | Apache-2.0/MIT, MIT-CMU | `video-review` |

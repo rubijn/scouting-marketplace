@@ -28,6 +28,9 @@ this section is written: no script to copy.
 
 Paths are relative to the root of the repository and stay inside it.
 
+**A new channel, in four steps:** this section; the list of the published videos, a file with `{}` in it; the
+connections (below); then a dry run of `publish` on a first video, which says what is still missing and sends nothing.
+
 | Key | Required | Meaning |
 | --- | --- | --- |
 | `channel.name` | no | the name printed at the top. Default: the folder of the repository |
@@ -80,6 +83,7 @@ One JSON file, by network, then by video, with the public address:
 - A network without a given video simply does not list it.
 - `"2026-01-31 post abc123"` is accepted when the network gave no address yet: the id of the publishing tool.
   `publish.py --settle` replaces it with the address.
+- It must exist, even empty (`{}`): a missing list stops both skills, since a wrong path would let a video go out twice.
 - `publish` writes this file. What was sent and not yet seen online is under `pending`, by video then by network: never
   edit it by hand, it is what prevents a second publication. Commit the file after each publication.
 

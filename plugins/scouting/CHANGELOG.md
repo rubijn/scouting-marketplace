@@ -1,5 +1,10 @@
 # Changelog — scouting
 
+## 0.6.3
+
+- A missing key: the message now gives the `accounts connect <service>/<name>` command when `accounts` is installed, before the
+  file to fill in.
+
 ## 0.6.2
 
 - `config.md` lists the keys of the new `mail` plugin (`MAIL_ACCOUNT`, Gmail). Nothing else changes.

@@ -1,5 +1,14 @@
 # Changelog — channel
 
+## 0.2.3
+
+- A missing key: the message now gives the `accounts connect <service>/<name>` command when `accounts` is installed, before the
+  file to fill in.
+- A missing list of published videos: the message says what to do for a new channel, and why the list must exist.
+  `channel-settings.md` gives the four steps of a new channel.
+- `publish`: when an account cannot be checked, the dry run still shows the file and the texts, and names every problem at
+  once instead of the first one. It gives no code.
+
 ## 0.2.2
 
 - `publish` refuses an Instagram caption with more than 5 hashtags, the limit since December 2025. It let 30 through.

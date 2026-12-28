@@ -8,7 +8,9 @@ Every skill of this plugin works on one **episode folder** `D`: everything about
 2. Otherwise the project's site contract, `.scouting/site.json` at the repository root:
    `videos.dir` with `{slug}` replaced by the video's slug (`"content/social/{slug}"`). The user names
    the slug, or the skill lists the existing folders and asks.
-3. Neither: ask for the folder. Never guess a path, never create one outside the project.
+3. Without `videos.dir`, the folder of `channel.publication`, which the plugin `channel` uses for the same video
+   (`videos/{slug}/publication.md` gives `videos/{slug}`).
+4. None of them: ask for the folder. Never guess a path, never create one outside the project.
 
 Keys of `.scouting/site.json` this plugin reads (all optional; see the marketplace `AGENTS.md`):
 
@@ -17,7 +19,8 @@ Keys of `.scouting/site.json` this plugin reads (all optional; see the marketpla
 | `videos.dir` | all | episode folder pattern, `{slug}` placeholder |
 | `videos.style` | `video-script`, `video-review` | the channel's `style.json` (colours, safe zones, `schema` thresholds); see `channel-style.md` |
 | `videos.series` | `prompteur`, `storyboard` | optional folder of a series: shared code, `prompteurs.html` index |
-| `site.languages` | `video-script` | the first one is the video language when the user does not say |
+| `channel.publication` | all | its folder is the episode folder when `videos.dir` is absent |
+| `channel.language`, else `site.languages` | `video-script` | the video language when the user does not say (the first of the list) |
 | `site.url` | `video-script` | the "full article" line of the caption |
 | `articles.dir`, `articles.file` | `video-script` | where the article a video is made from lives |
 | `commands.video_dry` | `video-review`, `storyboard` | a dry run that prints the file, caption and target accounts of a video, sending nothing |

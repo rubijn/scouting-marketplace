@@ -244,9 +244,12 @@ class Send:
         self.thumbnail = thumbnail if network == "youtube" else None
         self.ai, self.language = channel.data["ai_label"], channel.data.get("language")
         self.handle, self.youtube = channel.handle(network), channel.data.get("youtube") or {}
-        self.keys = ch.keys(service, profile)
         self.account: dict = {}  # filled by check()
         self.remarks: list[str] = []
+
+    @property
+    def keys(self):  # read when a network is checked: a missing key must not hide what else is wrong
+        return ch.keys(self.service, self.profile)
 
     def plan(self) -> dict:
         """What the owner approves. Any change here changes the code."""
@@ -586,8 +589,17 @@ def prepare(channel: ch.Channel, args, networks: list[str]) -> tuple[list[Send],
         done = subprocess.run(command, cwd=channel.root, capture_output=True, text=True)
         if done.returncode:
             raise ch.Stop(f"channel.check refuses this video ({' '.join(command)}):\n{(done.stdout + done.stderr).strip()[-1500:]}")
+    trouble = []
     for s in sends:
-        PUBLISHERS[s.service].check(s)
+        try:
+            PUBLISHERS[s.service].check(s)
+        except (ch.Stop, ch.Unavailable) as exc:
+            trouble.append(f"{s.network}: {exc}")
+    if trouble:
+        if not args.confirm:
+            show(sends, video)
+            print()
+        raise ch.Stop("nothing can be sent yet.\n" + "\n".join(trouble))
     plan = {"slug": slug, "video": sha, "networks": {s.network: s.plan() for s in sends}}
     return sends, hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()[:8], video
 
@@ -596,7 +608,7 @@ def show(sends: list[Send], video: Path) -> None:
     print(f"Video: {video} ({video.stat().st_size / 1e6:.1f} MB)")
     for s in sends:
         when = s.at.strftime("%Y-%m-%d %H:%M %Z") if s.at else "at once"
-        print(f"\n--- {s.network}: {s.account['name']}, through {s.service}/{s.profile}, {when}")
+        print(f"\n--- {s.network}: {s.account.get('name') or 'account not checked'}, through {s.service}/{s.profile}, {when}")
         print(f"AI label: {'yes' if s.ai else 'no'}" + (f" · cover at {s.cover / 1000:g} s" if s.cover is not None else "")
               + (" · commercial content: none" if s.network == "tiktok" else "")
               + (f" · made for kids: {'yes' if s.youtube['made_for_kids'] else 'no'} · category {s.youtube['category']}"

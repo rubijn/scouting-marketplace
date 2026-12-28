@@ -217,6 +217,16 @@ class DryRun(Case):
                 self.assertIn(said, self.err)
         self.assertEqual(self.world.writes, [])
 
+    def test_missing_keys_are_all_named_and_hide_nothing(self):
+        def keys(service, profile):
+            raise ch.Unavailable(f"no key for {service}/{profile}")
+        with mock.patch.object(ch, "keys", keys):
+            self.assertEqual(self.run_it("one"), 1)
+        for network in ACCOUNTS:
+            self.assertIn(f"--- {network}: account not checked", self.out)
+            self.assertIn(f"\n{network}: no key for ", self.err)
+        self.assertNotIn("--confirm", self.out + self.err)
+
     def test_only_the_validated_master_of_a_storyboard(self):
         film = self.root / "films/one"
         (film / "storyboard.json").write_text("{}")
