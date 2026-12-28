@@ -43,10 +43,10 @@ class Web:
         for d in self.down:
             if d in url:
                 raise ch.Unavailable(f"{what}: HTTP 500")
-        if url.startswith(stats.ZERNIO):
-            return self.zernio(url.removeprefix(stats.ZERNIO), params)
-        if url.startswith(stats.GRAPH):
-            return self.meta(url.removeprefix(stats.GRAPH + "/"), params)
+        if url.startswith(ch.ZERNIO):
+            return self.zernio(url.removeprefix(ch.ZERNIO), params)
+        if url.startswith(ch.GRAPH):
+            return self.meta(url.removeprefix(ch.GRAPH + "/"), params)
         if url.endswith("/token"):
             return {"access_token": "short-lived"}
         return self.report(params) if url == stats.ANALYTICS else self.youtube(url.rsplit("/", 1)[1], params)

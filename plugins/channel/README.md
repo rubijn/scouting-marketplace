@@ -7,6 +7,7 @@ a channel its own stays in its repository: its content, its style, its records a
 
 | Skill | Does |
 | --- | --- |
+| `/channel:publish` | publishes or schedules a finished video on the three networks, after a dry run and an explicit yes on this video and these texts; never twice, even when the machine stops halfway |
 | `/channel:stats` | reads the audience figures of every published video on the three networks, writes a dated record and shows what changed since the one before. Read-only |
 
 ## Install
@@ -20,7 +21,7 @@ claude plugin install channel@scouting
 ## Configure
 
 Write the `channel` section of `.scouting/site.json` at the root of the channel's repository: one connection per
-network, the list of the published videos and the folder of the records. The page
+network, the texts of a video, the list of the published videos and the folder of the records. The page
 [`references/channel-settings.md`](references/channel-settings.md) has the full example, every key, and what
 each network asks for.
 
@@ -30,5 +31,5 @@ A key is never in that file. It comes from the environment, from an `accounts` c
 
 ## Dependencies
 
-Python 3.11 or later, nothing else. The networks are read through [Zernio](https://zernio.com) (TikTok, and
-Instagram if you wish; a paid service), Meta's API and the YouTube APIs.
+Python 3.11 or later, nothing else. TikTok goes through [Zernio](https://zernio.com), a third
+party that is free for a few accounts; Instagram through Meta's API and YouTube through its own, both free.

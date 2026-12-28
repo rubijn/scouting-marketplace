@@ -37,9 +37,6 @@ import channel as ch  # noqa: E402
 
 RETENTION_AT = (1, 2, 3, 5, 10, 20, 30)  # seconds, TikTok
 WINDOW = 365  # days
-ZERNIO = "https://api.zernio.com/v2"
-GRAPH = "https://graph.facebook.com/v27.0"
-YOUTUBE = "https://www.googleapis.com/youtube/v3"
 ANALYTICS = "https://youtubeanalytics.googleapis.com/v2/reports"
 
 
@@ -81,21 +78,6 @@ def retention_at(curve, second: int):
     return v0 if s0 == s1 else v0 + (v1 - v0) * (second - s0) / (s1 - s0)
 
 
-def choose(rows: list[dict], wanted: str | None, network: str) -> dict:
-    """The account of the channel among those a connection reaches."""
-    if wanted:
-        rows = [r for r in rows if (r.get("username") or "").lower() == wanted.lower()]
-        if not rows:
-            raise ch.Unavailable(f"the connection does not reach the {network} account {wanted}")
-    if not rows:
-        raise ch.Unavailable(f"the connection reaches no {network} account")
-    if len(rows) > 1:
-        names = ", ".join(str(r.get("username")) for r in rows)
-        raise ch.Unavailable(f"the connection reaches several {network} accounts ({names}): "
-                             f"name one in channel.handles.{network}")
-    return rows[0]
-
-
 # --- readers: each returns {account, source, followers, found, unmatched, more} ------------------
 
 class Reading:
@@ -106,26 +88,14 @@ class Reading:
         self.start, self.end = str(today - dt.timedelta(days=WINDOW)), str(today)
 
 
-def zernio_rows(key: str, path: str, **params) -> list[dict]:
-    rows, cursor = [], None
-    while True:
-        page = ch.call(f"Zernio {path}", ZERNIO + path, token=key,
-                       params={**params, "limit": 100, **({"cursor": cursor} if cursor else {})})
-        rows += page.get("data") or []
-        paging = page.get("pagination") or {}
-        cursor = paging.get("nextCursor") if paging.get("hasMore") else None
-        if not cursor:
-            return rows
-
-
 def zernio(r: Reading, network: str) -> dict:
     key = r.keys["ZERNIO_API_KEY"]
-    account = choose([a for a in zernio_rows(key, "/accounts") if a.get("platform") == network], r.handle, network)
+    account = ch.choose([a for a in ch.zernio_rows(key, "/accounts") if a.get("platform") == network], r.handle, network)
     followers = next(((x.get("metrics") or {}).get("followers")
-                      for x in zernio_rows(key, "/metrics/accounts", metrics="followers", granularity="total")
+                      for x in ch.zernio_rows(key, "/metrics/accounts", metrics="followers", granularity="total")
                       if x.get("accountId") == account["id"]), None)
     extra = {"include": "impressionSources,retentionCurve"} if network == "tiktok" else {}
-    rows = zernio_rows(key, "/metrics/posts", accountId=account["id"], sort="published-desc",
+    rows = ch.zernio_rows(key, "/metrics/posts", accountId=account["id"], sort="published-desc",
                        fromDate=r.start, toDate=r.end, **extra)
     found, unmatched = {}, []
     for row in rows:
@@ -164,9 +134,9 @@ def meta_instagram(r: Reading, network: str) -> dict:
     token = r.keys["META_ACCESS_TOKEN"]
 
     def graph(path: str, **params) -> dict:
-        return ch.call(f"Instagram {path}", f"{GRAPH}/{path}", token=token, params=params)
+        return ch.call(f"Instagram {path}", f"{ch.GRAPH}/{path}", token=token, params=params)
 
-    account = choose(graph("me/assigned_instagram_accounts", fields="id,username").get("data") or [], r.handle, network)
+    account = ch.choose(graph("me/assigned_instagram_accounts", fields="id,username").get("data") or [], r.handle, network)
     me = graph(account["id"], fields="id,username,followers_count")
     posts, after = [], None
     while True:
@@ -206,15 +176,10 @@ def meta_instagram(r: Reading, network: str) -> dict:
 
 
 def youtube(r: Reading, network: str) -> dict:
-    answer = ch.call("YouTube access", "https://oauth2.googleapis.com/token", form={
-        "client_id": r.keys["YOUTUBE_CLIENT_ID"], "client_secret": r.keys["YOUTUBE_CLIENT_SECRET"],
-        "refresh_token": r.keys["YOUTUBE_REFRESH_TOKEN"], "grant_type": "refresh_token"})
-    token = answer.get("access_token")
-    if not token:
-        raise ch.Unavailable("YouTube access: Google gave no token")
+    token = ch.youtube_token(r.keys)
 
     def data(resource: str, **params) -> list[dict]:
-        return ch.call(f"YouTube {resource}", f"{YOUTUBE}/{resource}", token=token, params=params).get("items") or []
+        return ch.call(f"YouTube {resource}", f"{ch.YOUTUBE}/{resource}", token=token, params=params).get("items") or []
 
     def report(**params) -> list[dict]:
         answer = ch.call("YouTube report", ANALYTICS, token=token,
