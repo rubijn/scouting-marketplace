@@ -1,5 +1,13 @@
 # Changelog — vertical-video
 
+## 0.4.0
+
+- New skill `video-notes`: an offline page where the author goes through a rendered video frame by frame, circles
+  what is wrong on the picture and writes remarks, saved to a file or copied with the frame, the time and the shot;
+  the page of the next version lists each remark with its answer. Works on any video file: shots from
+  `video/board.json` or a simple list, else detected cuts; a viewing copy is made when a browser could not play the
+  source frame for frame. `production.md`, step 10, uses it.
+
 ## 0.3.0
 
 - New skill `video-benchmark`: lists the videos of public accounts with their counters, samples the most and

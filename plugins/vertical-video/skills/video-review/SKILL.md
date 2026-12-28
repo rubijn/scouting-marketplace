@@ -14,7 +14,7 @@ argument-hint: "[episode folder | slug | path to an mp4]"
 
 # video-review
 
-A critic, not an editor. The scripts measure; you look and judge; the report says what to change and
+A critic, not an editor. When the author has remarks of their own to write on the video, that is `video-notes`. The scripts measure; you look and judge; the report says what to change and
 where. Everything runs locally (ffmpeg, Apple Vision through `swiftc`, Pillow through `uv`): no frame, voice
 or text leaves the machine.
 
