@@ -59,9 +59,23 @@ one JSON file per service, mode 600, that the user fills in their own editor:
 | Raindrop | `~/.config/ai/raindrop/default.json` | `RAINDROP_TOKEN` |
 | Confluence | `~/.config/ai/confluence/default.json`, or `<profile>.json` with `CONFLUENCE_PROFILE` | `CONFLUENCE_EMAIL`, `CONFLUENCE_API_TOKEN` |
 
-A variable of the same name overrides a key, which is how CI works with no file. A secret file
-readable by other users is refused: `chmod 600` it. No component asks for a secret in chat,
-prints one, or reads such a file with `cat`, `source` or the `Read` tool: the script that needs
+A key is looked for in three places, in this order:
+
+1. **the environment**, a variable of the same name: how CI works with no file, and how a command
+   started by `accounts run <project> -- …` receives its keys;
+2. **the `accounts` command**, when one is installed and knows the connection `<service>/<profile>`:
+   `accounts get <service>/<profile> --json` writes `{"VARIABLE": "value"}`, and exits 2 for a
+   connection it does not know. It is optional: any tool that follows this contract works.
+   `AI_ACCOUNTS=off` turns it off, `AI_ACCOUNTS=<command>` names another one;
+3. **the file** above.
+
+`accounts` is used only when it gives every required key: two sources are never mixed. A failure is
+a `warning:` line on stderr, then the file is read. Once a key is in `accounts`, delete its file: a
+forgotten copy is one more secret in clear. **No component reads a keychain, a password manager or a
+secret file by itself**: it calls `ai_config.secrets()`.
+
+A secret file readable by other users is refused: `chmod 600` it. No component asks for a secret in
+chat, prints one, or reads such a file with `cat`, `source` or the `Read` tool: the script that needs
 the secret reads it in-process.
 
 ## State

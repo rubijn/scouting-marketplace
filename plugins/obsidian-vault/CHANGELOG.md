@@ -1,5 +1,11 @@
 # Changelog — obsidian-vault
 
+## 0.4.0
+
+- Secrets: when an `accounts` command is installed and knows the connection `<service>/<profile>`, it is asked
+  before the file `~/.config/ai/<service>/<profile>.json` is read; the environment still wins. Nothing changes
+  without that command. `AI_ACCOUNTS=off` turns it off (`references/config.md`, `ai_config.py` 1.1.0).
+
 ## 0.3.0
 
 - New setting `CONFLUENCE_PROFILE`: the Confluence credentials are read from

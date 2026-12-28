@@ -16,6 +16,7 @@ sentence that names it.
 | `/vertical-video:prompteur` | the teleprompter page to record the voice; the silent-draft timing; laying the recorded voice on the validated storyboard |
 | `/vertical-video:voice-takes` | after the recording: an offline page to hear and choose the best take of every sentence, then the raw montage of the chosen takes |
 | `/vertical-video:video-benchmark` | before writing: compares the openings of public accounts, most seen against least seen inside each account, read blind, and says which traits hold |
+| `/vertical-video:video-notes` | an offline page to watch any video frame by frame, circle what is wrong, write remarks and copy them back; on the next version, what was done about each |
 | `/vertical-video:video-review` | measures (ffmpeg), local OCR and layout checks, then a report of timestamped findings with the fix to make |
 
 The page, the terminal output of the storyboard, the teleprompter and the review report are in French, and

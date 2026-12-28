@@ -1,5 +1,11 @@
 # Changelog — vertical-video
 
+## 0.4.0
+
+- New skill `video-notes`: an offline page to watch any video frame by frame, stop, circle an area, write a
+  remark and copy them all with frame number, time, shot and area; the next version shows what was done about
+  each. It reads the storyboard of this plugin, or a list of shots with their start, or none.
+
 ## 0.3.0
 
 - New skill `video-benchmark`: lists the videos of public accounts with their counters, samples the most and

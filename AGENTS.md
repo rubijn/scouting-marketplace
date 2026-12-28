@@ -13,7 +13,7 @@ each directory under `plugins/` is one plugin, installable on its own:
 | `obsidian-vault` | imports a Confluence space into an Obsidian vault and keeps it in sync (`confluence-notes`, agent `confluence-to-obsidian`, CLI `confluence-sync`) |
 | `scouting` | turns the links of a daily note into filed vault notes (`raindrop-daily`, `search-links`, `daily-scouting`, `skill-note`, `software-note`); `search-links` finds links by searching TikTok, YouTube and Instagram in the user's Chrome |
 | `publishing` | writes a bilingual popular-science article from a vault note, and a digest of links (`article`, `digest`) |
-| `vertical-video` | scripts, storyboards, teleprompts and reviews a short vertical video, and compares the takes of its voice (`video-script`, `storyboard`, `prompteur`, `voice-takes`, `video-review`); `video-benchmark` compares the openings of public accounts before writing |
+| `vertical-video` | scripts, storyboards, teleprompts and reviews a short vertical video, and compares the takes of its voice (`video-script`, `storyboard`, `prompteur`, `voice-takes`, `video-review`); `video-notes` gives the author a page to annotate a rendered video frame by frame; `video-benchmark` compares the openings of public accounts before writing |
 | `humanizer` | removes the signs of AI writing from a text in any language, one profile per language (`humanize`) |
 
 The chain: links collected during the day → `scouting` files them as notes → `publishing`
@@ -109,6 +109,10 @@ The rules a change must keep:
   own editor. A secret-shaped key in a `config.json` is an error; `tools/validate.py` fails a
   shipped one. No component asks for a secret in chat, prints one, or reads such a file with
   `cat`, `source` or `Read`.
+- **`accounts` first, the file otherwise.** `ai_config.secrets()` looks in the environment, then asks the
+  `accounts` command when one is installed (`accounts get <service>/<profile> --json`), then reads the file.
+  No component reads a keychain or a secret file by itself. The command is optional and never named as a
+  requirement: a user without it fills the file.
 - **One resolver**: `shared/scripts/ai_config.py` (stdlib only; `load`, `secrets`, CLI `show`,
   `set`, `init`, `check`, `path`), copied by `tools/sync-shared.py` into every plugin that reads
   configuration; its tests are `tools/tests/test_ai_config.py`. Bash reads one key with

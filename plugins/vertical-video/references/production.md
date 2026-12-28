@@ -14,7 +14,7 @@ The order of the steps and who validates what. The author validates three times;
 | 7b | Voice preparation from that montage (loudness, local word-level transcription, alignment); the text follows the voice; the voice **laid** on the validated times | Claude | your `prep_voice.py`, `prompteur` (`fit_voice.py`) | `voix.<lang>.wav`, `timing.json`, `timing.final.json`, `voix.final.wav` |
 | 8 | Composition on that timing, HyperFrames `check` without error, local render at a pinned CLI version with telemetry off, SRT from the real timing | Claude | `gen.py`, `storyboard check`, `video-script` (`srt_from_timings.py`) | `<slug>.<lang>.mp4`, `video.<lang>.srt` |
 | 9 | **Mandatory review** of the voiced montage, reading times checked screen by screen; numbered proposals | Claude | `video-review` | `review.md` |
-| 10 | **Validation 2**: each proposal accepted or refused; accepted ones applied in the sources, master rendered again, review run again | **author**, then Claude | `video-review` | decisions in `review.md`, final master |
+| 10 | **Validation 2**: the author watches the video on the page of `video-notes` and leaves remarks; each proposal accepted or refused; accepted ones applied in the sources, master rendered again, review run again | **author**, then Claude | `video-review` | decisions in `review.md`, final master |
 | 11 | `master.json` (hashes of the validated storyboard, the voice, `review.md` and the MP4); the project's video dry run and the checklist | Claude | `storyboard master`, `commands.video_dry` | `master.json`, dry-run output |
 | 12 | **Validation 3**: publication, by the author, with the project's own tool | **author** | — | — |
 
