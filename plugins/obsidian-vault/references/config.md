@@ -58,6 +58,9 @@ one JSON file per service, mode 600, that the user fills in their own editor:
 | --- | --- | --- |
 | Raindrop | `~/.config/ai/raindrop/default.json` | `RAINDROP_TOKEN` |
 | Confluence | `~/.config/ai/confluence/default.json`, or `<profile>.json` with `CONFLUENCE_PROFILE` | `CONFLUENCE_EMAIL`, `CONFLUENCE_API_TOKEN` |
+| Zernio | `~/.config/ai/zernio/<name>.json`, the name a channel gives it in `channel.accounts` | `ZERNIO_API_KEY` |
+| Meta | `~/.config/ai/meta/<name>.json`, same | `META_ACCESS_TOKEN` |
+| YouTube | `~/.config/ai/youtube/<name>.json`, same | `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN` |
 
 A key is looked for in three places, in this order:
 

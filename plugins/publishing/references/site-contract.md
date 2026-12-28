@@ -39,6 +39,12 @@ commands check them. Both skills read it first, from the current directory or th
     "dir": "content/social/{slug}",
     "style": "content/social/style/style.json"
   },
+  "channel": {
+    "name": "My Channel",
+    "accounts": { "tiktok": "zernio/my-channel", "instagram": "meta/my-channel", "youtube": "youtube/my-channel" },
+    "published": "content/published.json",
+    "stats": "content/stats"
+  },
   "commands": {
     "check": "make check",
     "build": "make build",
@@ -77,6 +83,7 @@ skill.
 | `social.hooks` | `article` | `list` (default): the hooks go into the article's item of the list file (`social`, `social_<lang>`, `social_tags`); `frontmatter`: into the article's frontmatter |
 | `social.linkedin` | `article` | optional: file name of the article's LinkedIn draft in `social.dir`. Absent: no LinkedIn draft |
 | `videos.*` | `vertical-video` | read by the `vertical-video` plugin, not by this one |
+| `channel.*` | `channel` | read by the `channel` plugin, not by this one: the accounts of the channel, the list of its published videos and the folder of its statistics. Every key is in that plugin's `references/channel-settings.md` |
 | `commands.check`, `commands.build` | both | the site's validation and build. Required for `article`; `check` is required for `digest` |
 | `commands.preview` | `article` | optional: serves the built site locally, so the owner can read the page |
 | `commands.visual` | `article` | optional, with `articles.visual_guide`: draws the visual of an article into local files. Without it, the guide says how |

@@ -14,6 +14,7 @@ each directory under `plugins/` is one plugin, installable on its own:
 | `scouting` | turns the links of a daily note into filed vault notes (`raindrop-daily`, `search-links`, `daily-scouting`, `skill-note`, `software-note`); `search-links` finds links by searching TikTok, YouTube and Instagram in the user's Chrome |
 | `publishing` | writes a bilingual popular-science article from a vault note, and a digest of links (`article`, `digest`) |
 | `vertical-video` | scripts, storyboards, teleprompts and reviews a short vertical video, compares the takes of its voice, and gives the author a page to annotate any rendered video (`video-script`, `storyboard`, `prompteur`, `voice-takes`, `video-review`, `video-notes`); `video-benchmark` compares the openings of public accounts before writing |
+| `channel` | the tools of a channel of short videos, the same for every channel: reads the audience figures of its published videos on TikTok, Instagram and YouTube (`stats`) |
 | `humanizer` | removes the signs of AI writing from a text in any language, one profile per language (`humanize`) |
 
 The chain: links collected during the day → `scouting` files them as notes → `publishing`
@@ -91,6 +92,11 @@ claude plugin install <plugin>@scouting
   its catalog entry (both must agree) and a section of its `CHANGELOG.md`. Clients load a
   cache keyed by version; an unbumped change is invisible.
 - **The plugin `name` is an immutable slug.** Relabel with `displayName`.
+- **Only the `channel` plugin publishes**, and only after an explicit yes of the owner on this video and this
+  text, given once the dry run was shown. A yes covers one publication. No other plugin publishes, posts or
+  sends.
+- **No channel enters this repository.** No name, account, address or character of a real channel, examples
+  and tests included: what makes a channel its own stays in its repository.
 - **Third-party skills are never copied here.** They are dependencies, listed in the plugin
   README with their source and licence. One exception, decided by the owner: `humanizer` adapts two MIT
   skills into its language profiles, with their licences in `plugins/humanizer/LICENSES/`, their
@@ -127,10 +133,11 @@ The rules a change must keep:
   `deprecated:` line on stderr naming the new path. Nothing moves or deletes a user file.
 
 **Project** (`.scouting/site.json` at the root of the site's repository, committed there):
-the site contract `publishing` and `vertical-video` read. The site itself is not part of this
+the site contract `publishing`, `vertical-video` and `channel` read. The site itself is not part of this
 marketplace; any static generator works if the project fills this file. The full reference,
 with every key, is `plugins/publishing/references/site-contract.md`; the `videos.*` keys are
-described in `plugins/vertical-video/references/episode-folder.md`. Minimal example:
+described in `plugins/vertical-video/references/episode-folder.md`, the `channel.*` keys in
+`plugins/channel/references/channel-settings.md`. Minimal example:
 
 ```json
 {
@@ -138,6 +145,7 @@ described in `plugins/vertical-video/references/episode-folder.md`. Minimal exam
   "articles": { "dir": "content/articles", "file": "{slug}.{lang}.md", "list": "content/editions.yaml" },
   "digests": { "dir": "content/digests", "file": "{id}.yaml" },
   "videos": { "dir": "content/social/{slug}", "style": "content/social/style/style.json", "series": "content/social/my-series" },
+  "channel": { "accounts": { "tiktok": "zernio/my-channel", "youtube": "youtube/my-channel" }, "published": "content/published.json", "stats": "content/stats" },
   "commands": { "check": "make check", "build": "make build", "digest_dry": "make digest-dry ID={id}", "video_dry": "make video-dry SLUG={slug}" }
 }
 ```
