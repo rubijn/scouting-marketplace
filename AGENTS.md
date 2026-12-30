@@ -50,7 +50,7 @@ disagrees with an ADR, the ADR wins and this table needs fixing.
 | Topic | ADR | Built now? |
 | --- | --- | --- |
 | A `social` plugin for short texts (voice sheet, profile, hook, caption, reply) and a vendored plugin for third-party skills, under one rule: vendor, rewrite or reject | 0001 | In part (10/13): accepted on 2026-12-28, plugin `social` built; left: the rest of the trials, and the vendored plugin, postponed |
-| Karaoke highlight and intonation cues in the teleprompter (`prompteur`), in both modes, after a pilot | 0002 | No: accepted on 2026-12-30, pilot to build (1/8) |
+| Karaoke highlight and intonation cues in the teleprompter (`prompteur`), in both modes, after a pilot | 0002 | In part (7/8): in `vertical-video` 0.5.0; left: how well the author keeps in step over a whole recording |
 
 `.ai/` holds the working material of agents, versioned: see [`.ai/README.md`](.ai/README.md).
 The last memo of `.ai/handoff/` says where the last session stopped.

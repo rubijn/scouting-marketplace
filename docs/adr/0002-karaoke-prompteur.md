@@ -1,7 +1,7 @@
 # ADR 0002 — Karaoke and intonation cues in the teleprompter
 
 - **Status:** Accepted (2026-12-30, by the owner): the clock without a microphone (§ 1) and the five cues (§ 4);
-  nothing is built
+  built, released in `vertical-video` 0.5.0 after the pilot
 - **Date:** 2026-12-30
 - **Depends on:** —
 - **Concerns:** plugin `vertical-video`, skill `prompteur`
@@ -50,8 +50,9 @@ the page's data. The formula is not copied into the page's JavaScript.
 
 ### 3. What the highlight looks like
 
-- **Three states.** Spoken words fade; the current word has a filled background; the words to come keep full contrast,
-  because the eye reads ahead of the voice.
+- **Three states.** Spoken words fade; the background of the current word fills from left to right while it is
+  spoken; the words to come keep full contrast, because the eye reads ahead of the voice. The fill gives the rhythm inside
+  a long word; syllables lit one by one would flicker at speaking pace (amended 2026-12-30, by the owner).
 - **Nothing moves.** The current word changes neither size, weight nor spacing: a line that reflows makes the reader
   lose their place.
 - **Stressed words** (`emphasis`) keep the accent colour in the three states.
@@ -80,6 +81,8 @@ direction from a closed list:
 - `tone` stays the direction of the sentence and `emphasis` the stress. A cue says what these two cannot.
 - **At most two cues per line**, and none on most lines: a sign on every word is read instead of the text.
 - Each cue has its own sign, never a colour alone.
+- A legend gives the meaning of the signs: hidden by default, shown and hidden by a button or the key `L`, in a strip that
+  never covers the text (added 2026-12-30: in the pilot the signs were not understood without it).
 - `slow` and `pause` change the clock: 1.4 times longer for the words of `slow`, `s` seconds of silence after those of
   `pause`. A comma does not stop the highlight by itself.
 - Claude proposes the cues with the tones (step 3 of the skill); the author corrects them in `prompteur.json`.
@@ -105,8 +108,8 @@ The pilot is one short episode whose voice is already recorded and aligned word 
 with a real reading. It runs on a **copy** of the episode folder: a published episode is not modified.
 
 1. **Measured.** `build_prompteur.py --compare timing.json` prints, line by line, the gap between the estimated start of
-   each word and the recorded one, both counted from the first word of the line. Target: 9 words out of 10 within
-   0.35 s, about one word at a normal pace.
+   each word and the recorded one, both counted from the first word of the line (left out of the count: its gap
+   is always zero). Target: 9 words out of 10 within 0.35 s, about one word at a normal pace.
 2. **Read aloud.** The author reads the episode twice in each mode, highlight on, then once with it off, and says whether it
    helps, whether they wait for it or run after it, and which signs they did not understand.
 
@@ -144,10 +147,14 @@ falling out of step from one sentence to the next, the microphone option below i
 ## Tasks
 
 - [x] Accept, amend or reject this ADR (accepted 2026-12-30).
-- [ ] `build_prompteur.py`: word times from `draft_timing.py`, `cues` read and checked, `--compare`; tests.
-- [ ] `prompteur.template.html`: the highlight, the signs and the breath in sentence mode; key `K`; the help panel.
-- [ ] `prompteur.template.html`: the same in scroll mode, with one anchor per row.
-- [ ] Pilot, measured part: `--compare` on a copy of the episode; the result against the target.
-- [ ] Pilot, read aloud by the author in both modes; cues, signs and pace corrected after it.
-- [ ] Decide: release, amend, or open the microphone option.
-- [ ] `SKILL.md` (steps 3 to 5, `cues`, `K`), the plugin's `README.md`, `CHANGELOG.md`, minor version bump.
+- [x] `build_prompteur.py`: word times from `draft_timing.py`, `cues` read and checked, `--compare`; tests.
+- [x] `prompteur.template.html`: the highlight, the signs and the breath in sentence mode; key `K`; the help panel.
+- [x] `prompteur.template.html`: the same in scroll mode, with one anchor per row.
+- [x] Pilot, measured part: `--compare` on a copy of the episode; the result against the target. Met on the pilot, whose
+      sentences are short; not met on episodes with longer sentences, and refitting the constants would not be enough. These
+      voices were recorded without the highlight: only the reading aloud says whether the author keeps in step.
+- [ ] Pilot, read aloud by the author in both modes; cues, signs and pace corrected after it. The page was tried and
+      accepted on 2026-12-30, with the fill and the legend added; how well the author keeps in step over a whole recording
+      is still to be noted, on long sentences above all.
+- [x] Decide: release, amend, or open the microphone option (release, on the owner's yes, 2026-12-30).
+- [x] `SKILL.md` (steps 3 to 5, `cues`, `K`), the plugin's `README.md`, `CHANGELOG.md`, minor version bump.

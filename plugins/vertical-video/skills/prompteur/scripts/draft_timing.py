@@ -67,6 +67,15 @@ def syllables(w):
     return max(1, n) + 2 * len(re.findall(r"\d", w))  # a digit is read as a word
 
 
+def line_words(line):
+    """The words of a line and the seconds each one takes; also the clock of the teleprompter page."""
+    toks = tokens(line)
+    syl = [syllables(w) for w in toks]
+    marks = len(re.findall(r"[?!,:;…]", line.rstrip(".?!…: »")))
+    dur = LEAD + PER_SYL * sum(syl) + PER_MARK * marks
+    return toks, [dur * n / sum(syl) for n in syl]
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit("usage: draft_timing.py <episode-dir>")
@@ -87,13 +96,9 @@ def main():
     breath = dict(zip(texts, sb_mod.breaths(d, texts, sb)))
     t, out = START, []
     for line in texts:
-        toks = tokens(line)
-        syl = [syllables(w) for w in toks]
-        marks = len(re.findall(r"[?!,:;…]", line.rstrip(".?!…: »")))
-        dur = LEAD + PER_SYL * sum(syl) + PER_MARK * marks
         words, s = [], t
-        for w, n in zip(toks, syl):
-            e = s + dur * n / sum(syl)
+        for w, dur in zip(*line_words(line)):
+            e = s + dur
             words.append([w, round(s, 3), round(e, 3)])
             s = e
         out.append({"text": line, "words": words})
