@@ -7,6 +7,7 @@ tags:
   - locale/fr
 status: todo
 lab: ""
+group: ""
 priority: medium
 rating: 3
 action: ""
