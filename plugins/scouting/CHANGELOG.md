@@ -1,5 +1,16 @@
 # Changelog — scouting
 
+## 0.7.0
+
+- New skill `todo-review`: reads every open todo note, gathers those that ask the same question under
+  one group todo (tag `todo/group`: candidates, common test, stopping rule), spots duplicates, and
+  proposes priorities (ten `high` at most) and closures in one numbered table. It writes only the lines
+  the user accepts, refuses the whole plan when a note changed meanwhile, remembers refusals, and
+  `undo` puts the notes back. No todo is deleted or renamed; `rating` is never changed.
+- `vault-starter`: the todo template has a `group` property. In `Todo.base`, *Open* and *By priority*
+  leave out the members of a group and the `todo/write` notes; new views *To write* and *Groups*. An
+  existing vault copies these lines by hand.
+
 ## 0.6.3
 
 - A missing key: the message now gives the `accounts connect <service>/<name>` command when `accounts` is installed, before the

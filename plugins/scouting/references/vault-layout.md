@@ -14,12 +14,13 @@ as long as these paths exist — or set it up from `vault-starter/` (§ Setting 
 | `scouting/<locale>/courses/` | structured learning material (optional) | the user |
 | `knowledge/software/<locale>/` | third-party software: apps, CLIs, SaaS | `software-note` |
 | `knowledge/ai/skills/<locale>/` | agent skills, skill packs, plugins, marketplaces, MCP servers | `skill-note` |
-| `todo/` | one note per TODO, not translated | `daily-scouting` |
+| `todo/` | one note per TODO, not translated; and the group todos | `daily-scouting`, `todo-review` |
 | `maps/<locale>/` | hand-kept hubs (`Softwares.md`, `Ai Skill.md`, `Learning.md`, `Todo.md`), optional | the user; the skills append a link when the hub exists |
 | `_templates/` | note templates | the user (start from `vault-starter/`) |
 | `_bases/` | Obsidian Bases | the user (start from `vault-starter/`) |
 | `_assets/<collection>/<slug>/` | pictures copied into notes (`references/media.md`) | the three note writers |
 | `.scouting/raindrop/inventory.json` | links already imported from Raindrop | `raindrop-daily` |
+| `.scouting/todo-review/<date>.json` | what a review of the todos changed and what the user refused; `undo` reads it | `todo-review` |
 
 `<locale>` is an ISO 639-1 code (`en`, `fr`, …); `references/locales.md` says which one is
 canonical and how translations are named.
@@ -33,7 +34,7 @@ A skill checks that its template exists before writing, and stops if it does not
 | `_templates/software-template.md` | `software-note` | `categories: [[Softwares]]`, tags `software`, `type/*`, `locale/en` |
 | `_templates/ai-skills-template.md` | `skill-note` | `categories: [[Ai Skill]]`, tag `ai/skills` |
 | `_templates/learning template.md` | `daily-scouting` (repo and lecture notes) | `categories: [[Learning]]` |
-| `_templates/todo template.md` | `daily-scouting` (todo notes) | `categories: [[Todo]]`, `status`, `priority` |
+| `_templates/todo template.md` | `daily-scouting` (todo notes), `todo-review` (group todos) | `categories: [[Todo]]`, `status`, `priority`, `group` |
 
 The file names, spaces included, are what the skills look for.
 
@@ -43,7 +44,7 @@ The file names, spaces included, are what the skills look for.
 | --- | --- | --- |
 | `_bases/Learning.base` | tag `learning`, `tutorial` or `article` | repo and lecture notes, with a `Lang` column read from the folder |
 | `_bases/Skills.base` | tag `ai/skills` | skill notes; the *Inventory* view keeps `ai/skills/inventory` (installed here) |
-| `_bases/Todo.base` | tag `todo` and folder `todo/` | todo notes by rating, status and priority |
+| `_bases/Todo.base` | tag `todo` and folder `todo/` | todo notes by rating, status and priority. *Open* and *By priority* leave out the members of a group and the `todo/write` notes, which have their own views, *Groups* and *To write* |
 | `_bases/Reading list.base` | tag `locale/en` and `reviewed == false` | the notes not read yet |
 | `_bases/Scouting ranking.base` | folder `scouting/` and tag `locale/en` | repo and lecture notes ranked by `rating` |
 
@@ -65,6 +66,13 @@ already there.
 
 A note joins a Base by its frontmatter, never by editing the `.base` file. When a skill writes
 a note, it reads the Base's actual filter first.
+
+## Groups of todos
+
+Todos that ask the same question are gathered by `todo-review` under one **group todo**: a todo
+note tagged `todo/group` that lists the candidates and says when to stop. Each member keeps its
+file and its status, and carries `group: "[[<group todo>]]"`. A closed duplicate carries `group`
+too, pointing to the todo that was kept. `group` is blank on every other todo.
 
 ## Domain tags
 

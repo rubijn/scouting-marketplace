@@ -15,7 +15,7 @@ Confluence space ──► obsidian-vault ──► a synced vault
 
 | Plugin | Skills | Use it to |
 | --- | --- | --- |
-| [`scouting`](plugins/scouting) | `raindrop-daily`, `search-links`, `daily-scouting`, `skill-note`, `software-note` | pull the day's bookmarks into a daily note, or find links by searching video platforms in your own Chrome, then file every link as a proper note: a tool, an agent skill, a repo, a video, an article, a TODO |
+| [`scouting`](plugins/scouting) | `raindrop-daily`, `search-links`, `daily-scouting`, `todo-review`, `skill-note`, `software-note` | pull the day's bookmarks into a daily note, or find links by searching video platforms in your own Chrome, then file every link as a proper note: a tool, an agent skill, a repo, a video, an article, a TODO; now and then, group and sort the TODOs |
 | [`publishing`](plugins/publishing) | `article`, `digest` | write a neutral popular-science article in two languages from one note, or a digest of the best links of a day or a week |
 | [`vertical-video`](plugins/vertical-video) | `video-benchmark`, `video-script`, `storyboard`, `prompteur`, `voice-takes`, `video-review`, `video-notes` | turn an article into a short vertical video you voice yourself: script, reading-time storyboard, teleprompter, a page to choose the best take of each sentence, critical review of the render, a page to write your own remarks frame by frame |
 | [`social`](plugins/social) | `voice`, `profile`, `hook`, `caption`, `reply`, `panel` | write the short texts around a publication in the voice of the account, and show a thumbnail, an opening or a text to a simulated audience before it is published; it proposes, it never posts |

@@ -23,6 +23,8 @@ properties:
     displayName: Days open
   lab:
     displayName: Lab
+  group:
+    displayName: Group
   rating:
     displayName: Rating /5
   formula.interest:
@@ -34,6 +36,8 @@ views:
       and:
         - status != "done"
         - status != "dropped"
+        - if(group, false, true)
+        - '!file.hasTag("todo/write")'
     order:
       - rating
       - formula.interest
@@ -73,6 +77,8 @@ views:
       and:
         - status != "done"
         - status != "dropped"
+        - if(group, false, true)
+        - '!file.hasTag("todo/write")'
     groupBy:
       property: formula.rank
       direction: ASC
@@ -121,5 +127,42 @@ views:
     sort:
       - property: formula.score
         direction: DESC
+      - property: created_at
+        direction: ASC
+  - type: table
+    name: To write
+    filters:
+      and:
+        - status != "done"
+        - status != "dropped"
+        - file.hasTag("todo/write")
+    order:
+      - rating
+      - formula.interest
+      - file.name
+      - priority
+      - status
+      - source
+      - formula.age
+    sort:
+      - property: created_at
+        direction: ASC
+  - type: table
+    name: Groups
+    filters:
+      and:
+        - status != "done"
+        - status != "dropped"
+        - if(group, true, false)
+    groupBy:
+      property: group
+      direction: ASC
+    order:
+      - file.name
+      - priority
+      - status
+      - source
+      - formula.age
+    sort:
       - property: created_at
         direction: ASC

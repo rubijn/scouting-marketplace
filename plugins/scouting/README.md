@@ -14,6 +14,7 @@ so a second run finds nothing left to do.
 | `/scouting:raindrop-daily` | pulls new bookmarks of a Raindrop collection into the daily notes |
 | `/scouting:search-links` | runs your queries on TikTok, YouTube and Instagram in your own Chrome and writes a sorted list of links per engine |
 | `/scouting:daily-scouting` | processes the links of a daily note, dispatching to the two skills below |
+| `/scouting:todo-review` | groups the open todos that ask the same question, spots duplicates, proposes priorities and closures; writes only what you accept, and can be undone |
 | `/scouting:software-note` | writes the note of a third-party tool (app, CLI, SaaS) |
 | `/scouting:skill-note` | writes the note of an agent skill, skill pack, plugin, marketplace or MCP server |
 
@@ -73,6 +74,8 @@ Restart Claude Code after installing or updating.
 /scouting:search-links cast iron pans, on TikTok and YouTube   # optional: queries → sorted lists of links
 /scouting:daily-scouting              # today's daily note
 /scouting:daily-scouting 2026-11-05   # another day
+/scouting:todo-review                 # now and then: group, sort and close the open todos
+/scouting:todo-review cast iron pans  # only the todos on one subject
 /scouting:software-note DBeaver dbeaver.io
 /scouting:skill-note https://github.com/kepano/obsidian-skills
 ```
@@ -80,6 +83,11 @@ Restart Claude Code after installing or updating.
 `daily-scouting` writes without asking when the intent is obvious, and asks only when it cannot
 tell what you want from a link. It never installs or runs what it files: a `TODO: install and
 test` becomes a todo note.
+
+`todo-review` shows one numbered table and waits: nothing changes before you say which lines to
+apply. It never deletes or renames a todo and never touches your `rating`. A vault set up before
+0.7.0 needs the `group` property in `_templates/todo template.md` and the new filters and views of
+`_bases/Todo.base`; the skill shows the lines to copy from `vault-starter/`.
 
 `search-links` drives your own Chrome through the Claude in Chrome extension, on the accounts
 signed in there: your searches show in their history, and the platforms' terms restrict automated
@@ -107,7 +115,7 @@ what was skipped.
 ## Files
 
 ```
-skills/          the four skills
+skills/          the six skills
 scripts/         resolve-vault.sh (shared, do not edit here), media/ (images, frames, SVG check)
 references/      vault-resolution.md, vault-layout.md, locales.md, media.md — the contracts
 vault-starter/   templates and Bases to copy into a new vault
