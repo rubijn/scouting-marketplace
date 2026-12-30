@@ -1,7 +1,7 @@
 {
   "name": "vertical-video",
   "displayName": "Vertical video",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Script, storyboard, teleprompter, choice of the voice takes, critical review and frame-by-frame remarks of a short vertical explainer video.",
   "author": {
     "name": "rubijn",

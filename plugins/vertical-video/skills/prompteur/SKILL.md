@@ -3,9 +3,9 @@ name: prompteur
 description: >-
   Build the teleprompter the author reads from while recording the voice of a vertical video: a
   self-contained, minimal web page (prompteur.html) in the episode folder, with the current sentence in big
-  type, a tone hint and the words to stress, play/pause at reading pace with a breath between sentences,
+  type, the word to speak filling as in a karaoke, a tone hint, the words to stress and intonation cues, play/pause at reading pace with a breath between sentences,
   previous/next sentence and a scroll mode, all from the keyboard. Input: the episode's narration.md; Claude
-  writes prompteur.json (sentences, tone, emphasis), the script renders the page. Use it whenever a video
+  writes prompteur.json (sentences, tone, emphasis, cues), the script renders the page. Use it whenever a video
   script is validated and the author is about to record ("prepare the teleprompter", "I'm going to record",
   « je vais enregistrer », « prépare le prompteur », « fais-moi un prompteur pour {épisode} »), and again
   whenever narration.md changes after a teleprompter exists. Also estimates the voice for the silent montage
@@ -32,10 +32,10 @@ text file is awkward; this skill gives them a page made for it. The page is in F
    `storyboard.json`, the script is validated with it: `storyboard.py check` must not report « not
    validated » (skill `storyboard`).
 2. **Data skeleton.** `python3 -I "$S/scripts/build_prompteur.py" D --init` writes `D/prompteur.json` with
-   every spoken line, its section, an empty `tone` and an empty `emphasis`. If the file already exists
+   every spoken line, its section, an empty `tone`, an empty `emphasis` and empty `cues`. If the file already exists
    (narration changed), edit it by hand instead so the tones already written are kept; the build in step 4
    tells you which line no longer matches.
-3. **Tones and stresses.** Fill each line of `prompteur.json`:
+3. **Tones, stresses and cues.** Fill each line of `prompteur.json`:
    - `tone`: a short direction the author can act in one glance, 3 to 8 words, in the video's language,
      about delivery, not content (« posé, comme une évidence qui surprend », « on ralentit, chaque mot
      compte », « question sincère, regard caméra »). Vary them so the voice has a curve (hook strong, body
@@ -43,6 +43,10 @@ text file is awkward; this skill gives them a page made for it. The page is in F
      rather than repeat the previous one.
    - `emphasis`: 0 to 2 exact substrings of the line to stress (accent colour). Only the word that carries
      the idea; never a whole line.
+   - `cues` (optional): how to say precise words, `{"on": exact substring, "cue": …}`, two per line at most and none on most
+     lines (a sign on every word is read instead of the text). `up` ↗ the voice rises, `down` ↘ it falls, `slow` (wavy
+     underline) slower, `soft` (dotted underline) lower in volume, `pause` ‖ silence after the words, `"s"` seconds
+     (default 0.4). Only what `tone` and `emphasis` cannot say. `slow` and `pause` also slow the highlight.
    - Pacing, for the whole page: `rate` = speaking pace inside a sentence (default 4.5 words/s), plus 0.6 s
      to start each line, plus 0.4 s per pause mark (? ! , : ; …), at least `minLine` (default 1.5 s);
      `pause` = breath between lines (default 1.2 s). A line read slowly on purpose (an enumeration) gets
@@ -54,7 +58,7 @@ text file is awkward; this skill gives them a page made for it. The page is in F
    Never change `text`: it must stay identical to `narration.md`.
 4. **Build.** `python3 -I "$S/scripts/build_prompteur.py" D` writes `D/prompteur.html`, a single file with
    no network access (no CDN, no font download), so it opens offline. It stops if a line differs from
-   `narration.md` or an emphasis is not in its line. When the episode has a `storyboard.json`, run
+   `narration.md` or an emphasis is not in its line, or if a cue is wrong. When the episode has a `storyboard.json`, run
    `storyboard.py html D` (skill `storyboard`) right after: the storyboard page then links the teleprompter
    (« Prompteur ↗ »), and the author opens it from there.
 5. **Look at it.** Open `D/prompteur.html` headless (or in a browser), check there is no console error, that
@@ -62,7 +66,11 @@ text file is awkward; this skill gives them a page made for it. The page is in F
    author the path and the controls: `espace` play/pause (3-2-1 before the first start) · `←` `→` sentence ·
    `↑` `↓` pace · `=` `−` text size · `R` or « ⟲ Début »: back to the first line, timer reset, countdown and
    play · `F` full screen · `M` sentence by sentence or continuous scroll · click a grey line to jump to it.
-   In scroll mode the whole text moves up under a fixed reading line; the page remembers the last mode.
+   `K` highlight on or off · `L` or « Légende »: the meaning of the signs, shown or hidden. In scroll mode the whole text
+   moves up under a fixed reading line, which stays on the row being spoken; the page remembers the last mode.
+   The highlight runs on a clock, without a microphone: `rate` (`↑` `↓`) sets its pace. It is an estimate made for French,
+   less exact on sentences of more than about ten words: tell the author to lead and to change the pace, not to chase it.
+   Once a voice is recorded and aligned, `build_prompteur.py D --compare timing.json` prints the gap line by line.
 6. **Series index** (optional). For a series (`videos.series` of `.scouting/site.json`, or a folder the
    author names), rebuild the page that links every teleprompter after each build:
    `python3 -I "$S/scripts/build_index.py" <series-dir>/prompteurs.html <episode-dir>...` (episode folders

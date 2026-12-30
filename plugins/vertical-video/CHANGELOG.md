@@ -1,5 +1,14 @@
 # Changelog — vertical-video
 
+## 0.5.0
+
+- `prompteur`: karaoke. The word to speak fills from left to right, sentence by sentence and in scroll mode, on the word
+  estimate of `draft_timing.py`; no microphone. `K` turns it off. In scroll mode the reading line stays on the row being
+  spoken, and the breath is a bar that shrinks to the first word of the next sentence.
+- `prompteur`: intonation cues on the words, new optional list `cues` of `prompteur.json` (`up`, `down`, `slow`, `soft`,
+  `pause`, two per line at most), with a legend shown by « Légende » or `L`. A file without `cues` builds as before.
+- `build_prompteur.py --compare timing.json`: the gap between the page's words and a recorded voice, line by line.
+
 ## 0.4.2
 
 - The settings of the plugin `channel` serve here too: without `videos.dir`, the episode folder is the one of

@@ -13,7 +13,7 @@ sentence that names it.
 | --- | --- |
 | `/vertical-video:video-script` | from an article, a note or a topic: `narration.md` and `video.<lang>.md` (timed table, hooks, caption, checklist), openings compared and, on request, read by a blind simulated panel ([`references/hooks.md`](references/hooks.md)), a fresh review with a fixed grid; after the render, the SRT |
 | `/vertical-video:storyboard` | one still per screen, mandatory elements, reading floors, an offline page to review and time them, validation, `check` of a built composition, `master.json` |
-| `/vertical-video:prompteur` | the teleprompter page to record the voice; the silent-draft timing; laying the recorded voice on the validated storyboard |
+| `/vertical-video:prompteur` | the teleprompter page to record the voice, with a karaoke highlight and intonation cues; the silent-draft timing; laying the recorded voice on the validated storyboard |
 | `/vertical-video:voice-takes` | after the recording: an offline page to hear and choose the best take of every sentence, then the raw montage of the chosen takes |
 | `/vertical-video:video-benchmark` | before writing: compares the openings of public accounts, most seen against least seen inside each account, read blind, and says which traits hold |
 | `/vertical-video:video-notes` | after a render: an offline page where the author goes through the video frame by frame, circles what is wrong and writes remarks, then finds the answer to each on the next version; any video file, storyboard optional |
