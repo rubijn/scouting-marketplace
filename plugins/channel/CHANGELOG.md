@@ -1,5 +1,12 @@
 # Changelog — channel
 
+## 0.2.4
+
+- `publish`, Instagram: an upload that answers `ProcessingFailedError` is no longer taken for a refusal. Meta may give that answer
+  while it goes on with the video, so the state of the container decides: published once it is ready, refused otherwise.
+- A refused request always says why: the reason of Meta's upload server is read, and an answer of an unknown form is quoted
+  (300 characters, without anything as long as a key). It said "HTTP 400" and nothing else.
+
 ## 0.2.3
 
 - A missing key: the message now gives the `accounts connect <service>/<name>` command when `accounts` is installed, before the

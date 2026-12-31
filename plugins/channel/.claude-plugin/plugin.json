@@ -1,7 +1,7 @@
 {
   "name": "channel",
   "displayName": "Channel",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Tools of a channel of short videos, set up by one settings file: publish a video once on TikTok, Instagram and YouTube, after a dry run and an explicit yes, and read its audience figures.",
   "author": {
     "name": "rubijn",

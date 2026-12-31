@@ -391,23 +391,38 @@ class Meta:
             raise ch.Unavailable(f"Instagram: {used} posts in 24 hours, the limit is {limit}", refused=True)
 
     @classmethod
-    def send(cls, s: Send, log: Log) -> None:
-        token, account = s.keys["META_ACCESS_TOKEN"], s.account["id"]
-        # nothing is public before media_publish: a container that is left alone expires in 24 hours
-        box = cls.graph(token, f"{account}/media", form={
+    def upload(cls, s: Send) -> str:
+        """A container that Instagram says is ready. Nothing is public before media_publish: left alone, it expires in 24 hours."""
+        token = s.keys["META_ACCESS_TOKEN"]
+        box = cls.graph(token, f"{s.account['id']}/media", form={
             "media_type": "REELS", "upload_type": "resumable", "caption": s.text, **({"thumb_offset": s.cover} if s.cover is not None else {}),
             **({"is_ai_generated": "true"} if s.ai else {})})["id"]
-        size = str(s.video.stat().st_size)
-        with s.video.open("rb") as f:
-            ch.exchange("Instagram, upload", f"{META_UPLOAD}/{box}", body=f, method="POST", tries=1, timeout=1800, headers={
-                "Authorization": f"OAuth {token}", "offset": "0", "file_size": size, "Content-Length": size})
+        size, said = str(s.video.stat().st_size), ""
+        try:
+            with s.video.open("rb") as f:
+                ch.exchange("Instagram, upload", f"{META_UPLOAD}/{box}", body=f, method="POST", tries=1, timeout=1800, headers={
+                    "Authorization": f"OAuth {token}", "offset": "0", "file_size": size, "Content-Length": size})
+        except ch.Unavailable as exc:
+            # Meta gives this answer after about 35 seconds and may still be working on the video: only the container knows
+            if (exc.data.get("debug_info") or {}).get("type") != "ProcessingFailedError":
+                raise
+            said = f" (the upload had answered: {exc})"
         for _ in range(TURNS):
-            state = cls.graph(token, box, fields="status_code,status")
-            if state["status_code"] != "IN_PROGRESS":
+            state = cls.graph(token, box, fields="status_code,status,video_status")
+            phases = state.get("video_status") or {}
+            failed = [f"{k} {v}" for k, v in phases.items() if isinstance(v, dict) and v.get("status") == "error"]
+            if state["status_code"] != "IN_PROGRESS" or failed:
                 break
             time.sleep(EVERY)
         if state["status_code"] != "FINISHED":
-            raise ch.Unavailable(f"Instagram did not accept the video: {state['status_code']} {state.get('status') or ''}".strip(), refused=True)
+            why = " ".join([state["status_code"], state.get("status") or "", *failed]).strip()
+            raise ch.Unavailable(f"Instagram did not accept the video: {why}{said}", refused=True)
+        return box
+
+    @classmethod
+    def send(cls, s: Send, log: Log) -> None:
+        token, account = s.keys["META_ACCESS_TOKEN"], s.account["id"]
+        box = cls.upload(s)
         log.sent(s.network, s.slug, connection=f"meta/{s.profile}", at=stamp(now()), container=box, account=account, text=fingerprint(s.text))
         try:
             media = cls.graph(token, f"{account}/media_publish", form={"creation_id": box})["id"]
