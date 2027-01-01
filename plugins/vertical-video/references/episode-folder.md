@@ -39,6 +39,7 @@ D/
 ├── storyboard.json/.html  reading times, validation (skill storyboard)
 ├── planches/*.jpg         one still per screen (540 px wide)
 ├── takes.json             takes of every sentence, the chosen one and why (skill voice-takes)
+├── motion-takes.json      versions of the animations compared, moments and choices (skill motion-takes)
 ├── timing.draft.json      estimated voice laid on the storyboard (silent montage)
 ├── timing.json            the prepared recording: every word aligned on narration.md
 ├── timing.final.json      the recording laid on the validated storyboard

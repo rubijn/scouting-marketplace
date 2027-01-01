@@ -15,6 +15,7 @@ sentence that names it.
 | `/vertical-video:storyboard` | one still per screen, mandatory elements, reading floors, an offline page to review and time them, validation, `check` of a built composition, `master.json` |
 | `/vertical-video:prompteur` | the teleprompter page to record the voice, with a karaoke highlight and intonation cues; the silent-draft timing; laying the recorded voice on the validated storyboard |
 | `/vertical-video:voice-takes` | after the recording: an offline page to hear and choose the best take of every sentence, then the raw montage of the chosen takes |
+| `/vertical-video:motion-takes` | once several versions are rendered: an offline page to compare their animations, one moment at a time, zoomed, looped and slowed, and choose a version per moment |
 | `/vertical-video:video-benchmark` | before writing: compares the openings of public accounts, most seen against least seen inside each account, read blind, and says which traits hold |
 | `/vertical-video:video-notes` | after a render: an offline page where the author goes through the video frame by frame, circles what is wrong and writes remarks, then finds the answer to each on the next version; any video file, storyboard optional |
 | `/vertical-video:video-review` | measures (ffmpeg), local OCR and layout checks, then a report of timestamped findings with the fix to make |
@@ -37,6 +38,7 @@ claude plugin install vertical-video@scouting
 video-script  →  storyboard (validation 1)  →  prompteur: record  →  voice-takes: choose the takes
    →  your voice preparation
    →  prompteur: fit the voice  →  render with HyperFrames  →  video-script: SRT
+   →  motion-takes, when animations are to be chosen
    →  video-review and video-notes (validation 2)  →  storyboard master  →  you publish (validation 3)
 ```
 

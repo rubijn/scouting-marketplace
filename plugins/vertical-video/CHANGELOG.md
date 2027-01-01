@@ -1,5 +1,15 @@
 # Changelog — vertical-video
 
+## 0.6.0
+
+- New skill `motion-takes`: compares several renders of the same video to choose or tune its animations.
+  `motion_takes.py find` lists where the renders differ (time, strength, zone); `build` writes an offline page that
+  shows one moment at a time, zoomed, in a loop and in slow motion, and switches from one version to the other in
+  place. The author picks a version per moment, writes remarks and copies the choices. Optional step 8b of
+  `production.md`.
+- `channel-style.md`, new section « Motion »: a curve per role instead of one curve everywhere, and what never passes
+  its target. `video-review` checks it (`criteria.md`, § Animation).
+
 ## 0.5.0
 
 - `prompteur`: karaoke. The word to speak fills from left to right, sentence by sentence and in scroll mode, on the word
