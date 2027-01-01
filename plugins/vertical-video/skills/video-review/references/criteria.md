@@ -30,7 +30,11 @@ and the plugin's references: `script-rules.md` (format, writing, checklist in `v
 - Elements enter on the word that names them (`T.word` / `T.cue`), not after: compare the frame of
   the word in `words.json` with the frame where the element is fully in.
 - Entrance done before the eye needs it: a card still sliding when the caption already moved on is late.
-- Easing and speed consistent across scenes; no jitter, no snap back, no element that pops without
+- A curve per role, the same from one scene to the next (`channel-style.md`, « Motion », or the channel's own table): the
+  same arrival on everything is 🟢 on a video made before the channel had a table, 🟠 after. A bar, a gauge or a counter that
+  passes the value the voice says, even for one frame, is 🔴. A bouncing opacity, or a text that still moves while it
+  is read, is 🟠.
+- No jitter, no snap back, no element that pops without
   a transition while its neighbours ease in.
 - Highlight boxes, underlines and strike-throughs fit their text on the settled frame.
 - Counters, charts and ticks reach their final value and hold it long enough to be read

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Comparer les animations</title>
+<style>
+:root{--bg:#111;--ink:#eee;--muted:#a2a2a2;--on:#ffb454;--panel:#262626}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,sans-serif;padding:16px 18px;max-width:1500px;margin:auto}
+h1{font-size:18px;font-weight:600;margin-bottom:12px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}nav>span{color:var(--muted);min-width:82px}
+button,input{font:inherit;color:var(--ink);background:var(--panel);border:2px solid transparent;border-radius:9px;padding:6px 12px}
+button{cursor:pointer}button.on{border-color:var(--on);color:var(--on)}:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+input{flex:1;min-width:220px}input::placeholder{color:var(--muted)}
+#look{font-size:20px;margin:12px 0;min-height:28px}
+#stage{max-width:var(--all);margin:auto;display:grid;gap:12px;grid-template-columns:repeat(var(--n),1fr)}
+#stage.one{display:block;position:relative;max-width:var(--one);margin:auto}
+.one .v{position:absolute;inset:0 0 auto 0;visibility:hidden}.one .v.sel{position:relative;visibility:visible}
+.crop{position:relative;overflow:hidden;aspect-ratio:var(--ar);border-radius:10px;background:#000}
+.crop video{position:absolute;width:var(--vw);left:var(--vl);top:var(--vt);max-width:none}
+.v b{display:block;text-align:center;padding:5px;font-size:20px}.v.sel b{color:var(--on)}
+#bar{height:6px;background:var(--panel);margin:12px 0;border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--on)}
+p{color:var(--muted);margin-top:10px;font-size:15px}
+</style></head><body>
+<h1></h1>
+<nav id="mo"><span>Moment</span></nav>
+<nav id="vi"><span>Vue</span></nav>
+<nav id="sp"><span>Vitesse</span></nav>
+<div id="look"></div>
+<div id="stage"></div><div id="bar"><i></i></div>
+<nav id="ch"><span>Je garde</span></nav>
+<nav id="en"><span></span></nav>
+<p>Clavier : la lettre d'une version pour basculer · T toutes ensemble · 1 à 9 pour le moment · espace pour la pause · ← → image par image</p>
+<p>Jugez au ralenti ce qui change, puis à la vitesse normale si cela se voit : c'est celle du public.</p>
+<script>
+const D=/*DATA*/null,M=D.moments,$=s=>document.querySelector(s),st=$("#stage"),V={},L={};
+let m=0,view="all",speed=.25,paused=false,busy=false;
+let C=M.map(x=>({choice:x.choice||"",note:x.note||""}));
+const KEY="motion-takes-"+D.id+"-"+M.length;
+try{C=JSON.parse(localStorage.getItem(KEY))||C}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}};
+document.title=$("h1").textContent="Comparer les animations · "+D.title;
+for(const v of D.versions){const d=document.createElement("div"),b=document.createElement("b"),c=document.createElement("div"),x=document.createElement("video");
+ d.className="v";b.textContent=L[v.key]=v.key.toUpperCase()+(v.label?" · "+v.label:"");c.className="crop";x.muted=x.playsInline=true;x.preload="auto";x.src=v.src.split("/").map(encodeURIComponent).join("/");
+ x.onerror=()=>{b.textContent=L[v.key]+" : vidéo illisible ici"};c.append(x);d.append(b,c);st.append(d);V[v.key]=x}
+const K=Object.keys(V),vs=Object.values(V),first=vs[0],far=Math.max(.02,.9/D.fps);st.style.setProperty("--n",vs.length);
+const btn=(nav,t,f)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{f();b.blur()};$(nav).append(b);return b};
+const bm=M.map((x,i)=>btn("#mo","",()=>go(i)));
+const bv=[["all","Ensemble"],...K.map(k=>[k,k.toUpperCase()])].map(([k,t])=>[k,btn("#vi",t,()=>{view=k;ui()})]);
+const bs=[[1,"Normale"],[.5,"½"],[.25,"¼"],[.1,"1/10"]].map(([s,t])=>[s,btn("#sp",t,()=>{speed=s;ui()})]);
+const bp=btn("#sp","Pause",()=>pause());
+const bc=[...K.map(k=>[k,k.toUpperCase()]),["redo","Aucune, à refaire"]].map(([k,t])=>[k,btn("#ch",t,()=>{C[m].choice=C[m].choice==k?"":k;save();ui()})]);
+const note=document.createElement("input");note.placeholder="Remarque sur ce moment";note.setAttribute("aria-label",note.placeholder);note.oninput=()=>{C[m].note=note.value;save()};$("#ch").append(note);
+btn("#en","La même version partout",()=>{if(K.includes(C[m].choice)){C.forEach(c=>c.choice=C[m].choice);save();ui()}});
+const bcopy=btn("#en","Copier mes choix",copy);
+function text(){return "Animations · "+D.title+"\n"+M.map((x,i)=>`${i+1}. ${x.name} → ${C[i].choice=="redo"?"aucune, à refaire":C[i].choice?L[C[i].choice]:"pas de choix"}${C[i].note.trim()?" ; remarque : "+C[i].note.trim():""}`).join("\n")+"\n"}
+async function copy(){let ok=true;try{await navigator.clipboard.writeText(text())}catch(e){const a=document.createElement("textarea");a.value=text();document.body.append(a);a.select();ok=document.execCommand("copy");a.remove()}
+ bcopy.textContent=ok?"Copié, à coller dans la conversation":"La copie a échoué";setTimeout(()=>bcopy.textContent="Copier mes choix",2500)}
+function ui(){bm.forEach((b,i)=>{b.classList.toggle("on",i==m);b.textContent=`${i+1}. ${M[i].name}`+(C[i].choice=="redo"?" ✗":C[i].choice?" ✓ "+C[i].choice.toUpperCase():"")});
+ for(const [k,b] of bv)b.classList.toggle("on",k==view);for(const [s,b] of bs)b.classList.toggle("on",s==speed);for(const [k,b] of bc)b.classList.toggle("on",k==C[m].choice);
+ const [x,y,w,h]=M[m].crop||D.crop,room=Math.max(320,innerHeight-450),css={"--ar":`${w}/${h}`,"--vw":100*D.width/w+"%","--vl":-100*x/w+"%","--vt":-100*y/h+"%","--one":Math.round(room*w/h)+"px","--all":Math.round(vs.length*(room*w/h+12))+"px"};
+ for(const k in css)st.style.setProperty(k,css[k]);
+ st.className=view=="all"?"":"one";for(const k in V)V[k].closest(".v").classList.toggle("sel",k==view);
+ $("#look").textContent=M[m].look||"";if(note.value!=C[m].note)note.value=C[m].note;bp.textContent=paused?"Lecture":"Pause";vs.forEach(v=>v.playbackRate=speed)}
+const seek=(v,t)=>new Promise(r=>{if(Math.abs(v.currentTime-t)<.001)return r();v.addEventListener("seeked",r,{once:true});v.currentTime=t});
+async function all(t,play){if(busy)return;busy=true;vs.forEach(v=>v.pause());await Promise.all(vs.map(v=>seek(v,t)));if(play&&!paused)await Promise.all(vs.map(v=>v.play().catch(()=>{})));busy=false}
+async function go(i){m=Math.max(0,Math.min(M.length-1,i));ui();while(busy)await new Promise(r=>setTimeout(r,20));await all(M[m].start+.001,true)}
+function pause(){paused=!paused;ui();all(first.currentTime,!paused)}
+function tick(){const s=M[m].start,e=Math.min(M[m].end,D.duration-.05),t=first.currentTime;$("#bar i").style.width=100*Math.min(1,Math.max(0,(t-s)/(e-s)))+"%";
+ if(!busy&&!paused){if(t>=e||t<s-.1)all(s+.001,true);else if(vs.some(v=>Math.abs(v.currentTime-t)>far))all(t,true)}requestAnimationFrame(tick)}
+addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName=="INPUT")return;const k=e.key.toLowerCase();
+ if(V[k]){view=k;ui()}else if(k=="t"){view="all";ui()}else if(k>="1"&&k<="9"&&M[k-1])go(k-1);else if(k==" "){e.preventDefault();pause()}
+ else if(k=="arrowright"||k=="arrowleft"){e.preventDefault();if(!paused){paused=true;ui()}all(Math.max(0,first.currentTime+(k=="arrowright"?1:-1)/D.fps),false)}});
+addEventListener("resize",ui);ui();Promise.all(vs.map(v=>v.readyState>0?0:new Promise(r=>v.addEventListener("loadedmetadata",r,{once:true})))).then(()=>{go(0);tick()});
+</script></body></html>
