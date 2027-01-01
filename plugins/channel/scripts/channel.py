@@ -163,10 +163,17 @@ def _answer(body: bytes) -> dict:
 
 def _reason(data: dict) -> str:
     """What the service says of its error: `error` is a text or an object, depending on the service."""
-    error = data.get("error")
+    error = data.get("error") or data.get("debug_info")  # `debug_info`: the upload server of Meta
     if isinstance(error, dict):
-        return " ".join(str(error[k]) for k in ("code", "message") if error.get(k))
+        return " ".join(str(error[k]) for k in ("code", "type", "message") if error.get(k) and (k != "type" or "code" not in error))
     return " ".join(str(x) for x in (error, data.get("error_description")) if x)
+
+
+def _excerpt(body: bytes) -> str:
+    """The start of an answer that has no known form: without it, nobody can tell why the service refused."""
+    text = " ".join(re.sub(r"<[^>]*>", " ", body.decode("utf-8", "replace")).split())
+    text = re.sub(r"[\w-]{60,}", "[…]", text)  # as long as a key: never shown
+    return f"(unknown answer: {text[:300]})" if text else "(no reason given)"
 
 
 def exchange(what: str, url: str, *, params: dict | None = None, headers: dict | None = None, body=None,
@@ -187,8 +194,9 @@ def exchange(what: str, url: str, *, params: dict | None = None, headers: dict |
                 wait = exc.headers.get("Retry-After") or ""
                 time.sleep(min(int(wait) if wait.isdigit() else 2, 60))
                 continue
-            data = _answer(exc.read())
-            raise Unavailable(f"{what}: HTTP {exc.code} {_reason(data)}".strip(),
+            said = exc.read()
+            data = _answer(said)
+            raise Unavailable(f"{what}: HTTP {exc.code} {_reason(data) or _excerpt(said)}",
                               refused=400 <= exc.code < 500 and exc.code != 408, data=data) from None
         except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as exc:
             raise Unavailable(f"{what}: {getattr(exc, 'reason', None) or type(exc).__name__}") from None

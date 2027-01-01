@@ -281,7 +281,12 @@ class Call(unittest.TestCase):
 
     def test_the_reason_of_the_service_is_said(self):
         for body, said in ((b'{"error": {"code": 10, "message": "not allowed"}}', "HTTP 400 10 not allowed"),
-                           (b'{"error": "invalid_grant", "error_description": "expired"}', "HTTP 400 invalid_grant expired"), (b"<html>", "HTTP 400")):
+                           (b'{"error": "invalid_grant", "error_description": "expired"}', "HTTP 400 invalid_grant expired"),
+                           (b'{"debug_info": {"retriable": false, "type": "ProcessingFailedError", "message": "Bad file"}}',
+                            "HTTP 400 ProcessingFailedError Bad file"),
+                           (b'{"other": "' + b"k" * 80 + b'"}', r'HTTP 400 \(unknown answer: {"other": "\[…\]"}\)'),
+                           (b"<html><h1>Bad   request</h1>", r"HTTP 400 \(unknown answer: Bad request\)"),
+                           (b"<html>", r"HTTP 400 \(no reason given\)")):
             url, _ = self.serve((400, {}, body))
             with self.assertRaisesRegex(ch.Unavailable, said):
                 ch.call("X", url)

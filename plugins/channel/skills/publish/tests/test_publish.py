@@ -51,6 +51,7 @@ class World:
         self.posts, self.boxes, self.media, self.videos = {}, {}, [], []
         self.leg = {"status": "published", "platformPostUrl": "https://www.tiktok.com/@me/video/7?x=1"}
         self.pages = {}
+        self.answer, self.state = None, {"status_code": "FINISHED"}  # of the upload to Instagram, then of its container
 
     def step(self, name, act):
         """A write: refused before it is done, or done and its answer lost."""
@@ -89,6 +90,8 @@ class World:
             return self.step("youtube", add)
         if what == "YouTube, thumbnail":
             return self.step("thumbnail", lambda: (b"{}", {}))
+        if what == "Instagram, upload" and self.answer:
+            raise ch.Unavailable(f"{what}: HTTP 400", refused=True, data=self.answer)
         return self.step("upload", lambda: (b"", {}))
 
     def zernio(self, path, params, data, headers):
@@ -121,7 +124,7 @@ class World:
         if path.endswith("content_publishing_limit"):
             return {"data": [{"quota_usage": 1, "config": {"quota_total": 50}}]}
         if path == "ig1/media" and form:
-            self.boxes["box1"] = {"form": form, "state": "FINISHED"}
+            self.boxes["box1"] = {"form": form, "state": self.state["status_code"]}
             return {"id": "box1"}
         if path == "ig1/media_publish":
             def add():
@@ -133,7 +136,7 @@ class World:
             return self.step("instagram", add)
         if path == "ig1/media":
             return {"data": self.media}
-        return {"permalink": self.media[0]["permalink"]} if path == "m1" else {"status_code": self.boxes[path]["state"]}
+        return {"permalink": self.media[0]["permalink"]} if path == "m1" else {**self.state, "status_code": self.boxes[path]["state"]}
 
     def youtube(self, resource):
         if resource == "channels":
@@ -363,6 +366,23 @@ class NeverTwice(Case):
         self.world.now += dt.timedelta(minutes=20)
         self.run_it("--settle")
         self.assertNotIn("pending", self.data)
+
+    def test_instagram_says_the_upload_failed_and_goes_on_with_the_video(self):
+        self.world.answer = {"debug_info": {"retriable": False, "type": "ProcessingFailedError", "message": "Request processing failed"}}
+        self.assertEqual(self.publish("--networks", "instagram"), 0, self.err)
+        self.assertEqual((len(self.world.media), self.data["instagram"]["one"]), (1, "https://www.instagram.com/reel/AAA/"))
+
+    def test_instagram_really_refuses_the_video(self):
+        failed = {"debug_info": {"type": "ProcessingFailedError"}}
+        for answer, state in ((failed, {"status_code": "ERROR", "status": "Error: 2207076"}), (failed, {"status_code": "IN_PROGRESS"}),
+                              (failed, {"status_code": "IN_PROGRESS", "video_status": {"processing_phase": {"status": "error"}}}),
+                              ({"debug_info": {"type": "OtherError"}}, {"status_code": "FINISHED"}), (None, {"status_code": "ERROR"})):
+            with self.subTest(answer=answer, state=state):
+                self.world.answer, self.world.state = answer, state
+                self.assertEqual(self.publish("--networks", "instagram"), 2)
+                self.assertIn("refused, nothing published", self.err)
+                self.assertEqual((self.world.media, self.data.get("pending")), ([], None))
+                self.assertNotIn("instagram", self.world.writes)
 
     def test_another_checkout_already_sent_it(self):
         with mock.patch.object(pub, "known_elsewhere", lambda *a: {"tiktok": "origin/main"}):
