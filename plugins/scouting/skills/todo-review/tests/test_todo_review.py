@@ -201,6 +201,79 @@ class Review(unittest.TestCase):
         self.plan(close=[{"name": "Po\u00eale - test", "status": "dropped", "reason": "x"}])
         self.assertEqual(self.step("check")[0], 0)
 
+    TABLE = ("## Question\n\nWhich pan?\n\n## Measures\n\n| Case | Time |\n| --- | --- |\n| [[Egg]] | 3 min |\n\n"
+             "## Candidates\n\n| Order | Candidate | Todo | Why | Verdict |\n| --- | --- | --- | --- | --- |\n"
+             "| — | [[Old pan\\|the old one]] | none | reference | fine |\n"
+             "| 1 | [[Pan A]] | [[Pan A - test]] | here | |\n| 2 | [[Pan C]] | none | seen | |\n\n## Log\n")
+
+    def group(self, body=None, **kw):
+        self.write("Pans - group", note(extra="  - todo/group\n  - kitchen\n", body=body or self.TABLE, **kw))
+        self.write("Pan A - test", note().replace("priority:", 'group: "[[Pans - group]]"\npriority:'))
+
+    def attach(self, todo="Pan B - test", *args):
+        return self.cli("attach", "--vault", self.vault, "--todo", todo, "--group", "Pans - group",
+                        "--why", "lighter | cheaper", "--date", DAY, *args)
+
+    def test_groups_prints_the_questions(self):
+        self.group()
+        code, out = self.cli("groups", "--vault", self.vault)
+        self.assertEqual(code, 0)
+        self.assertIn("last review never · 4 open todos", out)
+        self.assertIn("## Pans - group\n1/6 members · todo · kitchen\nWhich pan?", out)
+
+    def test_attach_adds_a_row_to_the_candidates(self):
+        self.group()
+        self.write("Pan B - test", note().replace("priority:", 'group: ""\nsource: "[[Pan B]]"\npriority:'))
+        code, out = self.attach()
+        self.assertEqual(code, 0, out)
+        self.assertIn("2/6 members", out)
+        text = self.read("Pans - group")
+        self.assertIn("| 2 | [[Pan C]] | none | seen | |\n"
+                      "| 3 | [[Pan B]] | [[Pan B - test]] | lighter \\| cheaper |  |\n\n## Log", text)
+        self.assertTrue(text.endswith(f"- {DAY} — [[Pan B - test]]: lighter | cheaper\n"), text)
+        member = self.read("Pan B - test")
+        self.assertEqual(member.count("group:"), 1)
+        self.assertIn('group: "[[Pans - group]]"', member)
+        self.assertEqual(self.attach()[0], 1)
+
+    def test_attach_fills_the_row_of_a_candidate_without_todo(self):
+        self.group()
+        self.assertEqual(self.attach("Pan C - test", "--candidate", "[[Pan C]]")[0], 0)
+        text = self.read("Pans - group")
+        self.assertIn("| 2 | [[Pan C]] | [[Pan C - test]] | seen |  |", text)
+        self.assertNotIn("| 3 |", text)
+        self.assertIn("[[Old pan\\|the old one]]", text)
+
+    def test_attach_refuses_and_writes_nothing(self):
+        cases = {"under way": lambda: self.write("Pan B - test", note(status="doing", lab="x")),
+                 "is closed": lambda: self.write("Pan B - test", note(status="done")),
+                 "not an open group": lambda: self.group(status="done"),
+                 "no candidates table": lambda: self.group(body="## Question\n\nWhich pan?\n"),
+                 "already has 6": lambda: [self.write(f"M{i} - test", note().replace(
+                     "priority:", 'group: "[[Pans - group]]"\npriority:')) for i in range(5)]}
+        for words, prepare in cases.items():
+            with self.subTest(words):
+                self.group()
+                self.write("Pan B - test", note())
+                prepare()
+                before = self.snapshot()
+                code, out = self.attach()
+                self.assertEqual((code, self.snapshot()), (1, before))
+                self.assertIn(words, out)
+
+    def test_a_backlog_filed_late_counts_as_new(self):
+        self.plan(close=[{"name": "Pan C - test", "status": "done", "reason": "Answered"}])
+        self.step("apply")
+        for i in range(26):  # created_at is before the review
+            self.write(f"Late {i} - test", note(created="2026-02-01"))
+        code, out = self.cli("groups", "--vault", self.vault)
+        self.assertIn(f"last review {DAY} · 26 open todos written since; a review is due", out)
+        self.assertIn("created since 26", self.step("inventory")[1])
+
+    def test_a_record_without_names_falls_back_on_the_dates(self):
+        (self.vault / tr.RECORDS).mkdir(parents=True)
+        (self.vault / tr.RECORDS / "2026-03-03.json").write_text('{"date": "2026-03-03"}', encoding="utf-8")
+        self.assertIn("· 1 open todos written since", self.cli("groups", "--vault", self.vault)[1])
 
 if __name__ == "__main__":
     unittest.main()

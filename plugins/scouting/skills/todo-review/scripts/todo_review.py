@@ -5,11 +5,16 @@
     todo_review.py check     --vault VAULT --run RUN [--max-high 10]
     todo_review.py apply     --vault VAULT --run RUN [--max-high 10] [--date YYYY-MM-DD]
     todo_review.py undo      --vault VAULT --record .scouting/todo-review/YYYY-MM-DD.json
+    todo_review.py groups    --vault VAULT
+    todo_review.py attach    --vault VAULT --todo NAME --group NAME --why TEXT [--candidate TEXT]
 
 RUN is the run folder, outside the vault. `inventory` writes inventory.md (for the model) and
 inventory.json (one fingerprint per note). The model writes plan.json and one draft per group
 in RUN. `check` lists what is wrong in the plan and writes nothing. `apply` checks again, then
 changes the notes and leaves a record in the vault; `undo` reads that record back.
+
+`groups` prints the open groups and whether a review is due; `attach` puts one new todo in one of
+them. They need no RUN: daily-scouting calls them for the todos it has just written.
 
 A note is never deleted or renamed, and `rating` is never changed. `undo` removes only a group
 note that `apply` created and nobody has edited since.
@@ -33,6 +38,7 @@ PRIORITIES = ("high", "medium", "low")
 ACTIONS = ("test", "build", "research", "write", "integrate")
 GROUP_TAG = "todo/group"
 MAX_MEMBERS = 6
+REVIEW_AFTER = 25  # new open todos since the last review
 RECORDS = ".scouting/todo-review"
 LINK = re.compile(r"\[\[([^\]|#]+)")
 
@@ -150,6 +156,21 @@ def records(vault: Path) -> list[tuple[str, dict]]:
             for p in sorted((vault / RECORDS).glob("*.json"))]
 
 
+def since_review(vault: Path, notes: dict[str, Note]) -> tuple[str, int]:
+    """The date of the last review, and how many open todos were written after it."""
+    past = [r for _, r in records(vault) if not r.get("undone")]
+    last = max(past, key=lambda r: r["date"], default=None)
+    todos = [n for n in notes.values() if n.is_open and not n.is_group]
+    if last is None:
+        return "", len(todos)
+    # created_at is the day of the daily note: a backlog filed late looks older than the review.
+    # The names the review knew are exact; a record from before 0.8.0 does not have them.
+    known = {nfc(n) for r in past if r["date"] == last["date"] for n in r.get("known", [])}
+    if known:
+        return last["date"], sum(n.name not in known for n in todos)
+    return last["date"], sum(n.get("created_at") > last["date"] for n in todos)
+
+
 def visible(notes: dict[str, Note]) -> list[Note]:
     """What the Open view shows: open, not in a group, not a piece of writing."""
     return [n for n in notes.values() if n.is_open and not n.link("group") and n.action != "write"]
@@ -160,9 +181,8 @@ def visible(notes: dict[str, Note]) -> list[Note]:
 def inventory(vault: Path, run: Path, today: datetime.date) -> str:
     notes = load(vault)
     past = records(vault)
-    last = max((r["date"] for _, r in past if not r.get("undone")), default="")
+    last, fresh = since_review(vault, notes)
     todos = [n for n in notes.values() if n.is_open]
-    fresh = sum(n.get("created_at") > last for n in todos) if last else len(todos)
     high = sum(n.get("priority") == "high" for n in visible(notes))
     out = ["# Open todos", "",
            f"open {len(todos)} · shown in Open {len(visible(notes))} · high {high} · "
@@ -431,7 +451,7 @@ def apply(vault: Path, run: Path, max_high: int, date: str) -> int:
     texts = {name: notes[name].render() for name in sorted(result["touched"])}
     for entry in (*result["created"], *result["updated"]):
         entry["after_sha256"] = digest(texts[entry["name"]])
-    record = {"date": date, "refused": plan["refused"],
+    record = {"date": date, "known": sorted(notes), "refused": plan["refused"],
               "plan": {k: plan[k] for k in ("groups", "duplicates", "priorities", "close")},
               **{k: result[k] for k in ("changes", "logs", "created", "updated")}}
     folder = vault / RECORDS
@@ -493,6 +513,104 @@ def undo(vault: Path, path: Path) -> int:
     return 1 if skipped else 0
 
 
+# --- one new todo ------------------------------------------------------------------------
+
+def members_of(notes: dict[str, Note], group: str) -> list[str]:
+    return [n.name for n in notes.values() if n.is_open and n.link("group") == group]
+
+
+def cells(row: str) -> list[str]:
+    """The cells of a table row; a pipe inside an aliased link is written \\| and does not split."""
+    return [c.strip() for c in re.split(r"(?<!\\)\|", row.strip())[1:-1]]
+
+
+def candidates(body: list[str]) -> tuple[int, int] | None:
+    """First and last line of the candidates table: five columns or more, and a link in a row."""
+    at = 0
+    while at < len(body):
+        if not body[at].lstrip().startswith("|"):
+            at += 1
+            continue
+        end = at
+        while end + 1 < len(body) and body[end + 1].lstrip().startswith("|"):
+            end += 1
+        if len(cells(body[at])) >= 5 and any("[[" in l for l in body[at + 2:end + 1]):
+            return at, end
+        at = end + 1
+    return None
+
+
+def groups(vault: Path) -> str:
+    notes = load(vault)
+    last, fresh = since_review(vault, notes)
+    due = f"; a review is due (more than {REVIEW_AFTER})" if fresh > REVIEW_AFTER else ""
+    out = [f"last review {last or 'never'} · {fresh} open todos written since{due}"]
+    for g in (n for n in notes.values() if n.is_open and n.is_group):
+        subjects = [t for t in g.tags if t != "todo" and not t.startswith(("todo/", "locale/"))]
+        full = len(members_of(notes, g.name))
+        question = re.search(r"^## Question[ \t]*\n+(.+?)(?=\n\s*\n|\n#|\Z)", g.body, re.M | re.S)
+        out += ["", f"## {g.name}",
+                f"{full}/{MAX_MEMBERS} members{' (full)' if full >= MAX_MEMBERS else ''} · "
+                f"{g.get('status')} · {' '.join(subjects) or 'no subject tag'}",
+                " ".join((question.group(1) if question else g.get("summary")).split())]
+    return "\n".join(out)
+
+
+def attach(vault: Path, todo: str, group: str, why: str, candidate: str | None, date: str) -> str:
+    notes = load(vault)
+    note, head = notes.get(nfc(todo)), notes.get(nfc(group))
+    if note is None or head is None:
+        raise Refused(f"no todo named '{group if note else todo}'")
+    if not (head.is_group and head.is_open):
+        raise Refused(f"'{head.name}' is not an open group")
+    if note.is_group or not note.is_open:
+        raise Refused(f"'{note.name}' is {'a group' if note.is_group else 'closed'}")
+    if note.link("group"):
+        raise Refused(f"'{note.name}' already points to '{note.link('group')}'")
+    if note.get("status") == "doing" or note.get("lab"):
+        raise Refused(f"'{note.name}' is under way: it stays visible")
+    if len(members_of(notes, head.name)) >= MAX_MEMBERS:
+        raise Refused(f"'{head.name}' already has {MAX_MEMBERS} members; todo-review can split the question")
+    why = " ".join(why.split())
+    if not why:
+        raise Refused("--why is empty")
+    lines = head.body.split("\n")
+    table = candidates(lines)
+    if table is None:
+        raise Refused(f"'{head.name}' has no candidates table")
+    first, last = table
+    rows = [(i, cells(lines[i])) for i in range(first + 2, last + 1)]
+    named = nfc(candidate or "") or (f"[[{note.link('source')}]]" if note.link("source") else f"[[{note.name}]]")
+    target = LINK.search(named)
+    target = nfc(target.group(1).rstrip("\\").strip()) if target else ""
+
+    def cell(text: str) -> str:
+        return re.sub(r"(?<!\\)\|", r"\\|", text)
+
+    def links(text: str) -> set[str]:
+        return {nfc(x.rstrip("\\").strip()) for x in LINK.findall(text)}
+
+    listed = next((i for i, c in rows if len(c) > 2 and note.name in links(c[2])), None)
+    waiting = next((i for i, c in rows if len(c) > 2 and target and target in links(c[1]) and not links(c[2])), None)
+    if listed is not None:
+        pass  # the user took it out of the group, or wrote the row by hand: the row stands
+    elif waiting is not None:  # a candidate that had no todo until now
+        row = cells(lines[waiting])
+        row[2] = f"[[{note.name}]]"
+        lines[waiting] = f"| {' | '.join(row)} |"
+    else:
+        order = max((int(c[0]) for _, c in rows if c and c[0].isdigit()), default=0) + 1
+        blank = [""] * (len(cells(lines[first])) - 4)
+        lines.insert(last + 1, "| " + " | ".join([str(order), cell(named), f"[[{note.name}]]", cell(why), *blank]) + " |")
+    head.body = "\n".join(lines)
+    head.log(f"- {date} — [[{note.name}]]: {why}")
+    note.put("group", f'group: "[[{head.name}]]"')
+    note.log(f"- {date} — [[{head.name}]]: {why}")
+    for changed in (head, note):
+        changed.path.write_text(changed.render(), encoding="utf-8")
+    return f"attached: {note.name} -> {head.name} ({len(members_of(notes, head.name))}/{MAX_MEMBERS} members)"
+
+
 def show(errors: list[str], warnings: list[str]) -> int:
     for w in warnings:
         print(f"warning: {w}")
@@ -514,8 +632,23 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--date", type=datetime.date.fromisoformat, default=datetime.date.today())
         if name != "inventory":
             p.add_argument("--max-high", type=int, default=10)
+    for name in ("groups", "attach"):
+        p = sub.add_parser(name)
+        p.add_argument("--vault", type=Path, required=True)
+        if name == "attach":
+            p.add_argument("--todo", required=True)
+            p.add_argument("--group", required=True)
+            p.add_argument("--why", required=True, help="one sentence, in the language of the group")
+            p.add_argument("--candidate", help="the candidate cell; by default, a link to the source of the todo")
+            p.add_argument("--date", type=datetime.date.fromisoformat, default=datetime.date.today())
     a = ap.parse_args(argv)
     try:
+        if a.command == "groups":
+            print(groups(a.vault))
+            return 0
+        if a.command == "attach":
+            print(attach(a.vault, a.todo, a.group, a.why, a.candidate, a.date.isoformat()))
+            return 0
         if a.command == "inventory":
             print(inventory(a.vault, a.run, a.date))
             print(f"read {a.run / 'inventory.md'}")

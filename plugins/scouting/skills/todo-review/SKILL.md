@@ -39,7 +39,9 @@ python3 -I "$S" inventory --vault "$VAULT" --run "$RUN"
 
 Read the whole of `$RUN/inventory.md`, in several parts when it is long. It holds one summary per
 open todo, the groups already open, the members left behind by a closed group, and what the user
-refused in an earlier review: do not propose that again unless they ask.
+refused in an earlier review: do not propose that again unless they ask. Between two reviews,
+`daily-scouting` adds new todos to the open groups with `attach`: check those members as well, and
+propose to take out one that answers another question.
 
 ## 3. Find what goes together
 
