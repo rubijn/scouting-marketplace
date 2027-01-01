@@ -84,6 +84,9 @@ Restart Claude Code after installing or updating.
 tell what you want from a link. It never installs or runs what it files: a `TODO: install and
 test` becomes a todo note.
 
+A new todo that asks the question of an open group joins it, and the report says when more than 25
+todos were written since the last review.
+
 `todo-review` shows one numbered table and waits: nothing changes before you say which lines to
 apply. It never deletes or renames a todo and never touches your `rating`. A vault set up before
 0.7.0 needs the `group` property in `_templates/todo template.md` and the new filters and views of

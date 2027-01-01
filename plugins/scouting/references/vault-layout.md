@@ -71,7 +71,8 @@ a note, it reads the Base's actual filter first.
 
 Todos that ask the same question are gathered by `todo-review` under one **group todo**: a todo
 note tagged `todo/group` that lists the candidates and says when to stop. Each member keeps its
-file and its status, and carries `group: "[[<group todo>]]"`. A closed duplicate carries `group`
+file and its status, and carries `group: "[[<group todo>]]"`. `daily-scouting` adds a new todo to
+an open group when it asks the same question; it never creates a group. A closed duplicate carries `group`
 too, pointing to the todo that was kept. `group` is blank on every other todo.
 
 ## Domain tags

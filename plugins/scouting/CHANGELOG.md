@@ -1,5 +1,15 @@
 # Changelog — scouting
 
+## 0.8.0
+
+- `daily-scouting`: a new todo that asks the question of an open group joins it (`group` filled, candidate
+  added to the table, a line in both Logs), and the report says when a review is due: more than 25 open todos
+  written since the last one. It never creates a group, closes a todo or changes a priority.
+- `todo_review.py`: two commands, `groups` (the open groups and their question) and `attach` (one todo into
+  one group; it refuses a closed or full group and a todo under way).
+- `todo-review`: the record of a review now lists the todos it knew (`known`), so a backlog filed late counts as
+  new. Before, todos were counted by `created_at`, the day of the daily note, and a backlog was missed.
+
 ## 0.7.0
 
 - New skill `todo-review`: reads every open todo note, gathers those that ask the same question under

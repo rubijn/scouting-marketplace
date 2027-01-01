@@ -579,6 +579,7 @@ saved: don't write a second one.
 | `action` | the TODO text verbatim, quoted |
 | `source` | `"[[<scouting note>]]"`, the canonical note |
 | `link` | the main URL of the block, so the URL search in §4 finds the todo too |
+| `group` | blank; § 8.2 fills it when the todo joins an open group |
 | `daily` | `"[[<YYYY-MM-DD>]]"`, the daily note it came from |
 | `created_at` | the daily note's date, not today: that is when the user wrote it |
 | `done_at` | blank unless `status: done` |
@@ -693,6 +694,43 @@ already said what to do, so that line is the todo and its words are the `action:
 **A block already filed on an earlier run** (its link line is a wikilink) still gets its tag
 todo on the next run when the todo note does not exist yet, exactly as a `TODO:` line under an
 already filed link does (§4).
+
+### 8.2 Join an open group, and say when a review is due
+
+`todo-review` gathers the todos that ask the same question under a **group** todo
+(`references/vault-layout.md` § Groups of todos). A new todo that asks the question of an open
+group joins it, so the list does not fill up again. Do this **once, at the end of the run**, when
+every todo note exists; when the work is spread over subagents, the coordinator does it.
+
+```bash
+S="${CLAUDE_PLUGIN_ROOT}/skills/todo-review/scripts/todo_review.py"
+python3 -I "$S" groups --vault "$VAULT"       # the open groups, their question, and the review line
+python3 -I "$S" attach --vault "$VAULT" --todo "<todo note>" --group "<group note>" \
+       --why "<what sets this candidate apart, one sentence>"
+```
+
+Look only at the todos **written in this run** that are still `status: todo`, never at a
+`todo/write` one. A todo from an earlier run that has no group stays so: the user may have taken it
+out. For each one:
+
+1. Compare it with the questions `groups` prints. The test: *would the answer to that question make
+   this todo pointless?* A shared tag or a shared tool is not enough.
+2. When it seems to, **open the group note** and read its question, its candidates and its common
+   test. The todo must be able to go through that same test.
+3. Run `attach`. It fills `group:`, adds the candidate at the end of the table, or completes its row
+   when it was listed without a todo, and adds a line to both Logs. `--why` is in the language of
+   the group note. The candidate is the todo's `source`; pass `--candidate` when it is something else.
+
+In doubt, leave the todo out of the group and name the likeness in the report (§13). Never mix the
+user's own work (`SCOUTING_DOMAIN_TAGS`) with personal todos. When `attach` refuses (six members
+already, a group under another state), report the reason and do not edit the notes by hand to get
+past it. Creating a group, closing a duplicate and changing a priority stay with `todo-review`.
+
+When the first line of `groups` says **a review is due**, repeat it in the report with the command
+`/scouting:todo-review`. Do not run it.
+
+Skip this whole step when `_templates/todo template.md` has no `group` property: the vault was set up
+before groups existed.
 
 ## 9. Base membership
 
@@ -850,6 +888,8 @@ TODOs → todo/   (Todo.base)
   Dreaming - resume video, diagram            done   medium  todo/research   (done in this run)
   Video style - ajouter au skill explain video todo  low     todo/integrate  (from a directive)
   agent-reach - POC                           todo   medium  todo/build      (from #todo #do_poc)
+Joined a group:  agent-reach - installer et tester → Agents sociaux - groupe (3/6)
+Review due:      31 open todos written since 2026-02-20 — /scouting:todo-review
 
 Calls made:  agent-reach — skill-note, not software-note (2 SKILL.md in the tree)
 Left blank:  repo-b — license, no LICENSE file in the tree
@@ -857,6 +897,8 @@ Heads up:    TikTok 7704042… — caption only, video not transcribed
 Media skipped: repo-b — no frames, yt-dlp not installed (brew install yt-dlp)
 Still open:  repo-b — reviewer wants the diagram split in two; left as written (3 rounds)
 ```
+
+Leave out the *Joined a group* and *Review due* lines when there is nothing to say (§8.2).
 
 Report the fields you left blank, what media were copied and what was skipped and why, the routing calls you made without asking, and anything
 the user should decide — a stale link, a duplicate elsewhere in the vault, a licence that
