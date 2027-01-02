@@ -1,5 +1,9 @@
 # Changelog — scouting
 
+## 0.8.1
+
+- `ai_config.py` is numbered 1.1.1, the same file as in `rubijn/repo-kit-marketplace`. Nothing else changes.
+
 ## 0.8.0
 
 - `daily-scouting`: a new todo that asks the question of an open group joins it (`group` filled, candidate
