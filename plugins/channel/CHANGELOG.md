@@ -1,5 +1,9 @@
 # Changelog — channel
 
+## 0.2.5
+
+- `ai_config.py` is numbered 1.1.1, the same file as in `rubijn/repo-kit-marketplace`. Nothing else changes.
+
 ## 0.2.4
 
 - `publish`, Instagram: an upload that answers `ProcessingFailedError` is no longer taken for a refusal. Meta may give that answer

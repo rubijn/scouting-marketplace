@@ -1,5 +1,9 @@
 # Changelog — obsidian-vault
 
+## 0.5.4
+
+- `ai_config.py` is numbered 1.1.1, the same file as in `rubijn/repo-kit-marketplace`. Nothing else changes.
+
 ## 0.5.3
 
 - A missing key: the message now gives the `accounts connect <service>/<name>` command when `accounts` is installed, before the

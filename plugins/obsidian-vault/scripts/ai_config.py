@@ -1,4 +1,4 @@
-# ai_config 1.1.0 - edit shared/scripts/ai_config.py only; tools/sync-shared.py writes the copies
+# ai_config 1.1.1 - edit shared/scripts/ai_config.py only; tools/sync-shared.py writes the copies
 """Settings and secrets of a plugin: one convention for every plugin of this marketplace.
 
 Do not edit a copy inside a plugin: edit shared/scripts/ai_config.py, then run
@@ -50,7 +50,7 @@ import sys
 from pathlib import Path
 from typing import Any, Iterable, Mapping, NamedTuple
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 EXIT_OK, EXIT_ERROR, EXIT_ACTION = 0, 1, 3
 
 KEY_SHAPE = re.compile(r"^[A-Z][A-Z0-9_]*$")
